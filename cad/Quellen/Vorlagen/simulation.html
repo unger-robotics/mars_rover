@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Mars-Rover: Fahrwerk und Radlasten</title>
+<style>
+:root { color-scheme: light; --grund:#e9ecee; --flaeche:#fff; --text:#191919; --text2:#5f6468; --linie:#dcdfe2; --raster:#eceef0; --r1:#257de0; --r2:#f47230; --r3:#00b894; --szene:#e6d9cd; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --grund:#111314; --flaeche:#191919; --text:#efefef; --text2:#a4a8ab; --linie:#33373a; --raster:#26292b; --r1:#338ced; --r2:#e76624; --r3:#00a888; --szene:#2b2420; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; background: var(--grund); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+#szene { position: relative; min-height: 0; overflow: hidden; background: var(--szene); }
+#szene canvas { display: block; position: absolute; inset: 0; touch-action: none; }
+#hinweis { position: absolute; left: 16px; bottom: 12px; margin: 0; color: var(--text2); font-size: 13px; pointer-events: none; background: color-mix(in srgb, var(--flaeche) 86%, transparent); padding: 4px 10px; border-radius: 6px; }
+aside { background: var(--flaeche); border-left: 1px solid var(--linie); padding: 20px 20px 24px; overflow-y: auto; }
+h1 { font-size: 19px; line-height: 1.25; margin: 0 0 16px; font-weight: 650; }
+h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+section { padding: 14px 0; border-top: 1px solid var(--linie); }
+.zeile { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.zeile + input + .zeile { margin-top: 12px; }
+output, td, .wert, .u b { font-variant-numeric: tabular-nums; }
+label { font-weight: 600; font-size: 14px; }
+input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--r1); height: 24px; }
+button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--linie); border-radius: 6px; min-height: 36px; cursor: pointer; }
+button:hover { border-color: var(--text2); }
+#los { background: var(--r1); border-color: var(--r1); color: #fff; font-weight: 600; }
+:focus-visible { outline: 2px solid var(--r1); outline-offset: 2px; }
+.reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+#bild { position: relative; }
+#bild svg { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: pan-y; }
+#bild text { font-size: 11px; fill: var(--text2); font-variant-numeric: tabular-nums; }
+.legende { display: grid; grid-template-columns: .75fr 1fr 1fr; white-space: nowrap; gap: 4px 10px; margin: 0 0 8px; }
+.u { display: grid; grid-template-columns: 14px 1fr; column-gap: 6px; font-size: 13px; color: var(--text2); align-items: center; }
+.u i { height: 2px; border-radius: 1px; } .u b { grid-column: 2; font-size: 16px; color: var(--text); font-weight: 600; }
+#tipp { position: absolute; pointer-events: none; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 6px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 8px #0002; white-space: nowrap; top: 0; }
+#tipp[hidden] { display: none; }
+#tipp div { display: flex; gap: 6px; align-items: center; } #tipp i { width: 10px; height: 2px; } #tipp b { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; } #tipp span { color: var(--text2); }
+.lasten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 13px; }
+.lasten > div > span { color: var(--text2); } .lasten .wert { color: var(--text); font-weight: 600; font-size: 14px; }
+.balken { height: 12px; margin-top: 3px; border-left: 1px solid var(--linie); } .balken i { display: block; height: 100%; background: var(--r1); border-radius: 0 4px 4px 0; }
+#kleinste { margin: 10px 0 0; font-size: 13px; color: var(--text2); }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; } dt { color: var(--text2); } dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+details { font-size: 14px; color: var(--text2); } summary { cursor: pointer; color: var(--text); font-weight: 600; } details p { margin: 8px 0; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; } td, th { text-align: right; padding: 2px 4px; border-bottom: 1px solid var(--linie); font-weight: 400; }
+@media (max-width: 860px) { body { grid-template-columns: 1fr; grid-template-rows: 46vh auto; } aside { border-left: 0; border-top: 1px solid var(--linie); overflow: visible; } }
+#kleinste + .zeile { margin-top:12px; }
+#ersatz { margin:18px; font-size:15px; }
+#szene:has(canvas) #ersatz, #szene:not(:has(canvas)) #hinweis { display:none; }
+#hinweis { max-width:calc(100% - 24px); }
+#los { background:#1262b2; }
+#los:hover { background:#084d93; }
+button { min-height:42px; }
+@media (max-width:860px) {
+  body { grid-template-columns:minmax(0,1fr); grid-template-rows:42svh auto; }
+  #szene { position:sticky; top:0; z-index:1; }
+  aside { padding:14px 14px 24px; }
+  #hinweis { left:6px; bottom:6px; font-size:11px; }
+  html { scroll-padding-top:43svh; }
+}
+@media (max-width:380px) {
+  aside { padding-inline:10px; }
+  .legende { gap:4px 5px; }
+  .u { font-size:12px; grid-template-columns:10px 1fr; }
+  .lasten { gap:8px; }
+  .lasten .zeile { gap:4px; }
+  .lasten .wert { white-space:nowrap; }
+  table { font-size:12px; }
+}
+@media (max-height:480px) and (max-width:860px) { #szene { position:relative; } }
+</style>
+</head>
+<body>
+<main id="szene"><p id="hinweis">Ziehen dreht · Zoomen mit zwei Fingern oder Mausrad</p><p id="ersatz">Für die interaktive Ansicht brauchst du JavaScript und WebGL 2. Den Ablauf zeigt auch der Blender-Film im Ordner Blender.</p></main>
+<aside>
+  <h1>Mars-Rover: Wie das Fahrwerk Hindernisse ausgleicht</h1>
+  <p class="intro">Lernmodell · drei Hindernisse, sechs Räder. Vergleiche die Neigung der beiden Schwingen mit der des Chassis. Ein Klick ins Diagramm hält die Fahrt an.</p>
+  <section>
+    <div class="reihe"><button id="los">Anhalten</button><button id="anfang">Von vorn</button></div>
+    <div class="zeile"><label for="weg">Fahrweg</label><output id="weg_wert" for="weg"></output></div>
+    <input id="weg" type="range" min="0" step="1">
+    <div class="zeile"><label for="tempo">Tempo</label><output id="tempo_wert" for="tempo"></output></div>
+    <input id="tempo" type="range" min="10" step="1">
+  </section>
+  <section>
+    <h2 id="titel_neigung">Neigung gegenüber dem Stand auf ebener Fahrbahn, Nase hoch ist positiv</h2>
+    <div class="legende" id="legende"></div>
+    <div id="bild"><div id="tipp" hidden></div></div>
+  </section>
+  <section>
+    <h2>Radlasten aus dem Eigengewicht</h2>
+    <div class="lasten" id="lasten"></div>
+    <p id="kleinste"></p>
+    <div class="zeile"><label for="masse">Gesamtmasse</label><output id="masse_wert" for="masse"></output></div>
+    <input id="masse" type="range" max="2.5" step="0.01">
+  </section>
+  <section>
+    <dl>
+      <dt>Chassis kippt seitlich um</dt><dd id="a_rollen"></dd>
+      <dt>Bogie links gegen Rocker</dt><dd id="a_bl"></dd>
+      <dt>Bogie rechts gegen Rocker</dt><dd id="a_br"></dd>
+      <dt>Ausgleichsbalken gedreht um</dt><dd id="a_balken"></dd>
+    </dl>
+  </section>
+  <section>
+    <details><summary>Annahmen und Zahlentafel</summary>
+      <p>Form, Gelenkpunkte, Massen und Hindernisse stammen aus Mars-Rover.FCStd. Die Höhe der Hindernisse steht dort als <code>stein_h</code>.</p>
+      <p id="stand_nick"></p>
+      <p>Die Pfeillängen zeigen die berechneten Radlasten. Die Räder rollen ohne Schlupf. Die Radlasten kommen nur aus dem Gewicht. Antrieb, Beschleunigung und seitliche Kräfte fehlen. Ob die Motoren die Steigung schaffen, sagt die Simulation nicht.</p>
+      <p>Das höchste Tempo folgt aus 38 U/min Leerlaufdrehzahl der Motoren. Die Startmasse ist eine Annahme aus dem Versandgewicht. Die tatsächliche Masse ist noch zu messen.</p>
+      <table><thead><tr><th>Weg (mm)</th><th>Chassis</th><th>Rocker links</th><th>Rocker rechts</th></tr></thead><tbody id="tafel"></tbody></table>
+    </details>
+  </section>
+</aside>
+<!--
+Mars-Rover · MIT License
+Copyright (c) 2026 Jan Unger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+/*LIZENZ*/
+-->
+<script>/*THREE*/</script>
+<script>/*KINEMATIK*/</script>
+<script>
+"use strict";
+const D = /*NETZE*/, M = D.masse, L = D.lage, F = new Fahrwerk(D);
+const $ = id => document.getElementById(id), GRAD = 180 / Math.PI, RAEDER = ["VL", "VR", "ML", "MR", "HL", "HR"];
+const zahl = (x, n) => { const s = Math.abs(x).toFixed(n).replace(".", ","); return (x < 0 && Number(Math.abs(x).toFixed(n)) !== 0 ? "−" : "") + s; };
+const RADNAME = { VL: "vorn links", VR: "vorn rechts", ML: "Mitte links", MR: "Mitte rechts", HL: "hinten links", HR: "hinten rechts" };
+const VMAX = Math.floor(38 / 60 * Math.PI * M.rad_d), ENDE = Math.round(M.stein_x3 + 205), TAKT = 2;      // mm/s, mm, mm
+
+/* ---------- Strecke einmal vorausrechnen, danach wird nur noch nachgeschlagen und fein nachgerechnet ---------- */
+const strecke = [];
+for (let i = 0, st = null, weg = null; i * TAKT <= ENDE; i++) {
+  const neu = F.stellung(i * TAKT, st);
+  weg = Object.fromEntries(RAEDER.map(n => [n, st ? weg[n] + Math.hypot(...neu.raeder[n].map((c, k) => c - st.raeder[n][k])) : 0]));
+  st = neu; strecke.push({ st, weg });
+}
+const REIHEN = [["Chassis", "--r1", s => -s.nicken * GRAD], ["Rocker links", "--r2", s => -s.u.L[1] * GRAD], ["Rocker rechts", "--r3", s => -s.u.R[1] * GRAD]];
+const z = { x: 0, tempo: 100, masse: M.masse_ges, laeuft: !matchMedia("(prefers-reduced-motion: reduce)").matches, st: null };
+function lage(x) {
+  const i = Math.min(Math.floor(x / TAKT), strecke.length - 1), a = strecke[i], b = strecke[Math.min(i + 1, strecke.length - 1)], t = Math.min((x - i * TAKT) / TAKT, 1);
+  return { st: t > 0 ? F.stellung(x, a.st) : a.st, weg: Object.fromEntries(RAEDER.map(n => [n, a.weg[n] + (b.weg[n] - a.weg[n]) * t])) };
+}
+
+/* ---------- Szene ---------- */
+const kasten = $("szene"), zeichner = new THREE.WebGLRenderer({ antialias: true });
+zeichner.setPixelRatio(Math.min(devicePixelRatio, 2));
+zeichner.shadowMap.enabled = true; zeichner.shadowMap.type = THREE.PCFShadowMap;
+kasten.prepend(zeichner.domElement);
+const szene = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(32, 1, 20, 6000);
+kamera.up.set(0, 0, 1); kamera.position.set(430, 620, 300);
+const steuerung = new THREE.OrbitControls(kamera, zeichner.domElement);
+steuerung.target.set(25, 0, 75); steuerung.maxPolarAngle = Math.PI / 2 - .03; steuerung.minDistance = 220; steuerung.maxDistance = 2200; steuerung.update(); steuerung.addEventListener("change", () => { neu = true; });
+szene.add(new THREE.HemisphereLight(0xfff4ea, 0x9a6a4c, 1.8));
+const sonne = new THREE.DirectionalLight(0xfff1e0, 2.4);
+sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048); sonne.shadow.bias = -.0006; sonne.shadow.normalBias = .5;
+Object.assign(sonne.shadow.camera, { left: -300, right: 300, top: 300, bottom: -300, near: 100, far: 1200 });
+szene.add(sonne, sonne.target);
+const GLATT = { alu: [.55, .42], stahl: [.75, .35], gummi: [0, .8], felge: [0, .45], panel: [.2, .3], zelle: [.3, .25], boden: [0, 1], stein: [0, .95] };
+const stoffe = {}, formen = {}, traeger = {}, pfeil = {};
+const stoff = f => stoffe[f] ||= new THREE.MeshStandardMaterial({ color: D.farben[f], metalness: (GLATT[f] || [0, .5])[0], roughness: (GLATT[f] || [0, .5])[1], ...(f === "acryl" && { transparent: true, opacity: .35, depthWrite: false }) });
+function form(name) {
+  if (formen[name]) return formen[name];
+  const q = D.netze[name], g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(q.p), 3)); g.setIndex(q.i);
+  return formen[name] = THREE.toCreasedNormals(g, 32 * Math.PI / 180);
+}
+const ruhe = F.lagen(strecke[0].st, strecke[0].weg);
+for (const k in ruhe) { traeger[k] = new THREE.Group(); szene.add(traeger[k]); }
+const pfeilteile = {};
+for (const t of D.teile) {
+  if (t.name.startsWith("Pfeil_")) { pfeilteile[t.name.slice(6)] = t; continue; }
+  const m = new THREE.Mesh(form(t.netz), stoff(t.farbe)), p0 = ruhe[t.glied] ? ruhe[t.glied][0] : [0, 0, 0];
+  m.position.set(...t.ort.map((c, i) => c - p0[i])); m.quaternion.set(...t.quat); m.castShadow = t.name !== "Boden"; m.receiveShadow = true;
+  (traeger[t.glied] || szene).add(m);
+}
+for (const n of RAEDER) {
+  const g = new THREE.Group(), neuesTeil = a => { const m = new THREE.Mesh(form(pfeilteile[a].netz), stoff("pfeil")); g.add(m); return m; };
+  pfeil[n] = { g, schaft: neuesTeil("Schaft"), spitze: neuesTeil("Spitze") }; szene.add(g);
+}
+let kameraX = 0;
+function stelle() {
+  const { st, weg } = lage(z.x); z.st = st; z.last = F.radlasten(st, z.masse);
+  for (const [k, [, p, w]] of Object.entries(F.lagen(st, weg))) { traeger[k].position.set(...p); traeger[k].rotation.set(...w, "XYZ"); }
+  for (const n of RAEDER) {
+    const [x, y, h] = st.raeder[n], s = n[1] === "L" ? 1 : -1, laenge = Math.max(z.last[n], .05) * M.pfeil_je_n;
+    pfeil[n].g.position.set(x, y + s * (M.rad_b / 2 + 10), h - F.r); pfeil[n].schaft.scale.z = laenge / M.pfeil_je_n; pfeil[n].spitze.position.z = laenge;
+  }
+  kamera.position.x += z.x - kameraX; steuerung.target.x += z.x - kameraX; kameraX = z.x;
+  sonne.position.set(z.x + 180, 300, 520); sonne.target.position.set(z.x, 0, 60);
+  steuerung.update(); neu = true;
+}
+
+/* ---------- Diagramm: Neigung über dem Fahrweg ---------- */
+const NS = "http://www.w3.org/2000/svg", B = 340, H = 156, RAND = { l: 30, r: 6, o: 8, u: 22 };
+const el = (name, attr, eltern) => { const e = document.createElementNS(NS, name); for (const k in attr) e.setAttribute(k, attr[k]); eltern.append(e); return e; };
+const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 ${B} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Neigung von Chassis und Rockern über dem Fahrweg; Werte in der Zahlentafel"); $("bild").prepend(svg);
+const spitze = Math.max(...strecke.flatMap(p => REIHEN.map(r => Math.abs(r[2](p.st))))), YM = Math.max(5, Math.ceil(spitze / 5) * 5), px = x => RAND.l + x / ENDE * (B - RAND.l - RAND.r), py = w => RAND.o + (YM - w) / (2 * YM) * (H - RAND.o - RAND.u);
+for (let w = -YM; w <= YM; w += 5) { el("line", { x1: RAND.l, x2: B - RAND.r, y1: py(w), y2: py(w), stroke: w ? "var(--raster)" : "var(--linie)" }, svg); el("text", { x: RAND.l - 5, y: py(w) + 4, "text-anchor": "end" }, svg).textContent = zahl(w, 0) + "°"; }
+for (let x = 0; x <= ENDE; x += 250) el("text", { x: px(x), y: H - 6, "text-anchor": !x ? "start" : px(x) > B - 20 ? "end" : "middle" }, svg).textContent = x ? x : "0 mm";
+for (const [, farbe, wert] of [...REIHEN].reverse()) el("path", { d: "M" + strecke.map(p => px(p.st.X).toFixed(1) + " " + py(wert(p.st)).toFixed(1)).join("L"), fill: "none", stroke: `var(${farbe})`, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+const lot = el("line", { y1: RAND.o, y2: H - RAND.u, stroke: "var(--text2)", "stroke-width": 1, visibility: "hidden" }, svg), jetzt = el("line", { y1: RAND.o, y2: H - RAND.u, stroke: "var(--text)", "stroke-width": 1.5 }, svg);
+const punkte = REIHEN.map(([, farbe]) => el("circle", { r: 4, fill: `var(${farbe})`, stroke: "var(--flaeche)", "stroke-width": 2 }, svg));
+const legende = REIHEN.map(([name, farbe]) => { const u = document.createElement("div"); u.className = "u"; const i = document.createElement("i"), s = document.createElement("span"), b = document.createElement("b"); i.style.background = `var(${farbe})`; s.textContent = name; u.append(i, s, b); $("legende").append(u); return b; });
+const wegBei = ev => { const r = svg.getBoundingClientRect(); return Math.min(Math.max(((ev.clientX - r.left) / r.width * B - RAND.l) / (B - RAND.l - RAND.r), 0), 1) * ENDE; };
+svg.addEventListener("pointermove", ev => {
+  const x = wegBei(ev), p = strecke[Math.round(x / TAKT)] || strecke.at(-1), t = $("tipp"); lot.setAttribute("x1", px(p.st.X)); lot.setAttribute("x2", px(p.st.X)); lot.setAttribute("visibility", "visible");
+  t.hidden = false; t.replaceChildren(document.createTextNode(`Weg ${p.st.X} mm`));
+  for (const [name, farbe, wert] of REIHEN) { const d = document.createElement("div"), i = document.createElement("i"), b = document.createElement("b"), s = document.createElement("span"); i.style.background = `var(${farbe})`; b.textContent = zahl(wert(p.st), 1) + "°"; s.textContent = name; d.append(i, b, s); t.append(d); }
+  const mitte = px(p.st.X) / B * svg.clientWidth; t.style.left = (mitte > svg.clientWidth / 2 ? mitte - t.offsetWidth - 10 : mitte + 10) + "px";
+  if (ev.buttons) springe(x);
+});
+svg.addEventListener("pointerleave", () => { $("tipp").hidden = true; lot.setAttribute("visibility", "hidden"); });
+svg.addEventListener("pointerdown", ev => springe(wegBei(ev)));
+for (let x = 0; x <= ENDE; x += 50) { const s = strecke[Math.round(x / TAKT)].st, r = document.createElement("tr"); for (const w of [String(x), ...REIHEN.map(q => zahl(q[2](s), 1) + "°")]) { const c = document.createElement("td"); c.textContent = w; r.append(c); } $("tafel").append(r); }
+
+/* ---------- Bedienfeld ---------- */
+$("stand_nick").textContent = `Schon auf ebener Fahrbahn steht das Chassis ${zahl(M.nick, 1)}° mit der Nase nach oben. Die Kurven zählen ab dieser Lage.`;
+const balken = Object.fromEntries(RAEDER.map(n => {
+  const d = document.createElement("div"), kopf = document.createElement("div"), s = document.createElement("span"), w = document.createElement("span"), b = document.createElement("div"), i = document.createElement("i");
+  kopf.className = "zeile"; s.textContent = RADNAME[n]; w.className = "wert"; b.className = "balken"; b.append(i); kopf.append(s, w); d.append(kopf, b); $("lasten").append(d); return [n, { w, i }];
+}));
+let lastMax = 1;
+function kleinsteLast() {
+  let k = [Infinity]; lastMax = 0;
+  for (const { st } of strecke) { const f = F.radlasten(st, z.masse); for (const n of RAEDER) { if (f[n] < k[0]) k = [f[n], n, st.X]; lastMax = Math.max(lastMax, f[n]); } }
+  $("kleinste").textContent = k[0] > 0 ? `Kleinste Last auf der Strecke: ${zahl(k[0], 2)} N, ${RADNAME[k[1]]} bei ${k[2]} mm. Kein Rad hebt ab.` : `Bei ${k[2]} mm hebt das Rad ${RADNAME[k[1]]} ab, die Rechnung gilt dort nicht.`;
+}
+function anzeige() {
+  const s = z.st;
+  $("weg").value = z.x; $("weg_wert").textContent = zahl(z.x, 0) + " mm"; $("tempo_wert").textContent = `${z.tempo} mm/s, Räder ${zahl(z.tempo * 60 / (Math.PI * M.rad_d), 0)} U/min`; $("masse_wert").textContent = zahl(z.masse, 2) + " kg";
+  $("los").textContent = z.laeuft ? "Anhalten" : z.x >= ENDE ? "Noch einmal fahren" : "Fahren";
+  for (const a of ["x1", "x2"]) jetzt.setAttribute(a, px(z.x));
+  REIHEN.forEach(([, , wert], i) => { const w = wert(s); legende[i].textContent = zahl(w, 1) + "°"; punkte[i].setAttribute("cx", px(z.x)); punkte[i].setAttribute("cy", py(w)); });
+  for (const n of RAEDER) { balken[n].w.textContent = zahl(z.last[n], 2) + " N"; balken[n].i.style.width = Math.max(0, z.last[n] / lastMax * 100) + "%"; }
+  $("a_rollen").textContent = zahl(s.rollen * GRAD, 1) + "°"; $("a_bl").textContent = zahl(-(s.u.L[2] - s.u.L[1]) * GRAD, 1) + "°"; $("a_br").textContent = zahl(-(s.u.R[2] - s.u.R[1]) * GRAD, 1) + "°"; $("a_balken").textContent = zahl(s.balken * GRAD, 1) + "°";
+}
+function auffrischen() { stelle(); anzeige(); }
+function springe(x) { z.x = Math.min(Math.max(x, 0), ENDE); z.laeuft = false; auffrischen(); }
+$("weg").max = ENDE; $("tempo").max = VMAX; $("tempo").value = z.tempo; $("masse").min = Math.ceil(Object.values(D.glieder).reduce((s, g) => s + g.g, 0) / 10) / 100; $("masse").value = z.masse;
+$("weg").oninput = ev => springe(+ev.target.value);
+$("tempo").oninput = ev => { z.tempo = +ev.target.value; anzeige(); };
+$("masse").oninput = ev => { z.masse = +ev.target.value; kleinsteLast(); auffrischen(); };
+$("los").onclick = () => { if (!z.laeuft && z.x >= ENDE) z.x = 0; z.laeuft = !z.laeuft; auffrischen(); };
+$("anfang").onclick = () => { z.x = 0; z.laeuft = true; auffrischen(); };
+
+/* ---------- Bildschleife: zeichnet nur, wenn sich etwas ändert ---------- */
+let neu = true, letzte = performance.now();
+function bild(t) {
+  const dt = Math.min(Math.max(t - letzte, 0) / 1000, .1); letzte = t;      // das erste Bild kann vor dem Start datiert sein
+  if (z.laeuft) { z.x = Math.min(ENDE, z.x + z.tempo * dt); if (z.x >= ENDE) z.laeuft = false; auffrischen(); }
+  if (neu) { neu = false; zeichner.render(szene, kamera); }
+  requestAnimationFrame(bild);
+}
+function groesse() { const { clientWidth: b, clientHeight: h } = kasten; zeichner.setSize(b, h); kamera.aspect = b / h; kamera.fov = b / h > 1.25 ? 32 : 2 * Math.atan(Math.tan(16 * Math.PI / 180) * 1.25 / (b / h)) * 180 / Math.PI; kamera.updateProjectionMatrix(); neu = true; }
+const hintergrund = () => { szene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--szene").trim()); neu = true; };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", hintergrund); new ResizeObserver(groesse).observe(kasten);
+hintergrund(); groesse(); kleinsteLast(); auffrischen(); requestAnimationFrame(bild);
+window.rover = { z, D, F, strecke, traeger, pfeil, springe, ENDE };            // für Prüfungen in der Konsole
+</script>
+</body>
+</html>

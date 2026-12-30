@@ -8,6 +8,12 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/en/1
 
 ## [Unreleased]
 
+### Fahrwerk und Konstruktion am 30.12.2026
+
+- [Unabhängige Lernstudie](cad/README.md) mit FreeCAD, STEP, drei A3-Zeichnungen, FEM und Netzstudie am linken Rocker ergänzt.
+- [Interaktive Fahrt](https://www.messlabor.cloud/mars-rover-simulation.html), Offline-Fassung sowie Blender-Szene und Film zeigen drei Hindernisse und sechs Radlasten.
+- Eigene Schwingen- und Chassisvariante mit [Lizenzhinweisen](cad/LICENSE.md) und [Prüfbericht](cad/Test/Pruefbericht.json). Maße und Material am Fahrzeug sind noch offen.
+
 ### Dokumentation und Planung am 30.12.2026
 
 - [Curiosity – Vom Mars zur mobilen Robotik V0.2](docs/projekt/Anforderungsauftrag-Curiosity-V0.2.md) mit vier Lernabschnitten, zwölf Modulen und 36 offenen Prüffällen aufgenommen. Die [Vorfassung V0.1](docs/projekt/Anforderungsauftrag-Curiosity-V0.1.md) bleibt zum Vergleich erhalten.

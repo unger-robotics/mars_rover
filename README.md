@@ -18,6 +18,18 @@ kanban.board: "Mars Rover"
 
 > **Der Rover kann nach dem Einschalten oder einem Reset selbstständig anfahren.** Die aktuelle Fahrfirmware sperrt beide Antriebsseiten nach einem erkannten Fehler bis zum Reset. Der Entwurf für das Dashboard sieht auch nach dem Neustart eine bewusste Freigabe vor. Die Wirkung am Fahrzeug ist noch offen. Für den Einstieg den Rover gegen Losfahren sichern und nur die [Sensorbeispiele](examples/README.md) nutzen.
 
+## Fahrwerk und Konstruktion
+
+[![Der sechsrädrige Mars-Rover überfährt das erste Hindernis. Die Pfeile zeigen die Radlasten.](docs/images/mars-rover-blender.jpg)](https://www.messlabor.cloud/mars-rover-simulation.html)
+
+**[Fahrwerk im Messlabor simulieren](https://www.messlabor.cloud/mars-rover-simulation.html)** · [Film · 14 s](https://www.messlabor.cloud/assets/mars-rover-film.mp4) · [Projektkarte](https://www.messlabor.cloud/#mars-rover)
+
+Links steigt ein Rad auf ein 25 mm hohes Hindernis. Die Schwinge dreht sich um 8,4°, das Chassis nur um 4,1°. Vergleiche in der Simulation alle sechs Radlasten und halte die Fahrt bei 684 mm an. Dafür brauchst du keine Hardware.
+
+Die [unabhängige Lernstudie](cad/README.md) nutzt eigene Blechkonturen. Alle Kräfte, Spannungen und Winkel sind berechnet. Maße und Material am Fahrzeug sind noch ungeprüft. Die Studie hat keine Fertigungsfreigabe.
+
+[FreeCAD](cad/Mars-Rover.FCStd?raw=true) · [STEP](cad/Mars-Rover.step?raw=true) · [Drei A3-Blätter](cad/Mars-Rover-Zeichnung-A3.pdf) · [FEM](cad/README.md#was-gerechnet-ist) · [Blender](cad/Blender/) · [Offline-Simulation](cad/Simulation/Mars-Rover-Simulation.html?raw=true) · [Lizenz und Herkunft](cad/LICENSE.md)
+
 ## Wenn der Rover stehen bleibt
 
 Im seriellen Monitor mit 115200 Baud erscheint die Fehlerkennung. Bei F1 bis F4 setzt die [Fahrsteuerung](src/main.cpp) die PWM-Befehle auf **0/0**. Der Rover kann ausrollen. Auch nach Rückkehr gültiger Daten bleibt er gesperrt. Vor dem Reset die Ursache klären und den Rover sichern.
@@ -137,6 +149,7 @@ Die Motorseiten stehen im Shield-Text umgekehrt zur Fahrlektion und zu `Pins.h`.
 | [examples](examples/README.md) | Elf getrennt baubare Einzelprogramme, nach Boards, Sensoren, Diagnose und Fahrversuchen getrennt |
 | [messungen](messungen/README.md) | CSV-Vorlage und Auswertungsregeln |
 | [docs/projekt](docs/projekt/README.md) und [docs/konventionen](docs/konventionen/) | Prüfbericht, Versuche und die vier Leitfäden aus [schreiben_md_pdf](https://github.com/unger-robotics/schreiben_md_pdf/tree/46c5580ef1f998968b8119c840de1b566661b634/docs/konventionen) |
+| [cad](cad/) | Lernmodell, Zeichnungen, FEM, Animation, Simulation, Quellen und Prüfbericht |
 | [docs/hardware](docs/hardware/), [Datenblätter](docs/datasheets/), [Bilder](docs/images/) | Hardware-Notizen und Referenzen. Bei Widersprüchen Stand und Revision prüfen. |
 | [docs/steam](docs/steam/), [Robotik-Engineering](docs/Robotik-Engineering/), [Archiv](docs/archive/) | Frühere Lernphasen, Ausbauideen zu Kamera, Pi und ROS 2 sowie Lektionscode |
 

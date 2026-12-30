@@ -1,0 +1,397 @@
+{
+  "kennung": "66ba4d8f5705",
+  "laeufe": [
+    {
+      "fall": "Last in Radmitte",
+      "blech_mm": 1.5,
+      "netz_mm": 1.0,
+      "knoten": 66163,
+      "elemente": 32730,
+      "vonMises_ungestoert_MPa": 102.42,
+      "ort_mm": [
+        -53.3,
+        1.5,
+        -54.0
+      ],
+      "vonMises_spitze_MPa": 112.95,
+      "spitze_ort_mm": [
+        77.2,
+        -0.0,
+        2.0
+      ],
+      "sicherheit_gegen_dehngrenze": 0.78,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 4.704,
+        "drehung_grad": 5.429
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 3.696,
+        "drehung_grad": 4.764
+      },
+      "lager_N": [
+        6.139,
+        -0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -948.0,
+        0.0,
+        -293.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 87.37,
+      "arm_mitte_stab": {
+        "schub_MPa": 47.96,
+        "biegung_quer_MPa": 27.96,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 87.7
+      }
+    },
+    {
+      "fall": "Last in Radmitte",
+      "blech_mm": 1.5,
+      "netz_mm": 1.5,
+      "knoten": 32084,
+      "elemente": 15678,
+      "vonMises_ungestoert_MPa": 102.83,
+      "ort_mm": [
+        -53.7,
+        1.5,
+        -53.0
+      ],
+      "vonMises_spitze_MPa": 104.67,
+      "spitze_ort_mm": [
+        77.1,
+        1.5,
+        2.3
+      ],
+      "sicherheit_gegen_dehngrenze": 0.78,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 4.691,
+        "drehung_grad": 5.414
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 3.688,
+        "drehung_grad": 4.754
+      },
+      "lager_N": [
+        6.139,
+        -0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -948.0,
+        0.0,
+        -293.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 87.26,
+      "arm_mitte_stab": {
+        "schub_MPa": 47.96,
+        "biegung_quer_MPa": 27.96,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 87.7
+      }
+    },
+    {
+      "fall": "Last in Radmitte",
+      "blech_mm": 1.5,
+      "netz_mm": 2.0,
+      "knoten": 20120,
+      "elemente": 9757,
+      "vonMises_ungestoert_MPa": 103.58,
+      "ort_mm": [
+        -54.8,
+        1.5,
+        -53.9
+      ],
+      "vonMises_spitze_MPa": 107.22,
+      "spitze_ort_mm": [
+        76.8,
+        1.5,
+        1.7
+      ],
+      "sicherheit_gegen_dehngrenze": 0.77,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 4.656,
+        "drehung_grad": 5.375
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 3.668,
+        "drehung_grad": 4.73
+      },
+      "lager_N": [
+        6.139,
+        -0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -948.0,
+        -0.0,
+        -293.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 86.55,
+      "arm_mitte_stab": {
+        "schub_MPa": 47.96,
+        "biegung_quer_MPa": 27.96,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 87.7
+      }
+    },
+    {
+      "fall": "Last in Radmitte",
+      "blech_mm": 1.5,
+      "netz_mm": 3.0,
+      "knoten": 12629,
+      "elemente": 6084,
+      "vonMises_ungestoert_MPa": 109.44,
+      "ort_mm": [
+        -53.4,
+        1.5,
+        -52.5
+      ],
+      "vonMises_spitze_MPa": 109.44,
+      "spitze_ort_mm": [
+        -53.4,
+        1.5,
+        -52.5
+      ],
+      "sicherheit_gegen_dehngrenze": 0.73,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 4.632,
+        "drehung_grad": 5.349
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 3.655,
+        "drehung_grad": 4.714
+      },
+      "lager_N": [
+        6.139,
+        0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -948.0,
+        -0.0,
+        -293.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 86.13,
+      "arm_mitte_stab": {
+        "schub_MPa": 47.96,
+        "biegung_quer_MPa": 27.96,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 87.7
+      }
+    },
+    {
+      "fall": "Last in Blechebene",
+      "blech_mm": 1.5,
+      "netz_mm": 1.0,
+      "knoten": 66163,
+      "elemente": 32730,
+      "vonMises_ungestoert_MPa": 15.72,
+      "ort_mm": [
+        -12.8,
+        1.1,
+        0.7
+      ],
+      "vonMises_spitze_MPa": 15.72,
+      "spitze_ort_mm": [
+        -12.8,
+        1.1,
+        0.7
+      ],
+      "sicherheit_gegen_dehngrenze": 5.09,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 0.044,
+        "drehung_grad": 0.051
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 0.075,
+        "drehung_grad": 0.069
+      },
+      "lager_N": [
+        6.139,
+        0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -14.9,
+        0.0,
+        -4.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 1.32,
+      "arm_mitte_stab": {
+        "schub_MPa": 0.0,
+        "biegung_quer_MPa": 0.0,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 0.14
+      }
+    },
+    {
+      "fall": "Last in Blechebene",
+      "blech_mm": 1.5,
+      "netz_mm": 1.5,
+      "knoten": 32084,
+      "elemente": 15678,
+      "vonMises_ungestoert_MPa": 15.6,
+      "ort_mm": [
+        -13.0,
+        0.8,
+        0.5
+      ],
+      "vonMises_spitze_MPa": 15.6,
+      "spitze_ort_mm": [
+        -13.0,
+        0.8,
+        0.5
+      ],
+      "sicherheit_gegen_dehngrenze": 5.13,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 0.044,
+        "drehung_grad": 0.051
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 0.075,
+        "drehung_grad": 0.069
+      },
+      "lager_N": [
+        6.139,
+        -0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -14.9,
+        0.0,
+        -4.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 1.33,
+      "arm_mitte_stab": {
+        "schub_MPa": 0.0,
+        "biegung_quer_MPa": 0.0,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 0.14
+      }
+    },
+    {
+      "fall": "Last in Blechebene",
+      "blech_mm": 1.5,
+      "netz_mm": 2.0,
+      "knoten": 20120,
+      "elemente": 9757,
+      "vonMises_ungestoert_MPa": 15.55,
+      "ort_mm": [
+        -12.6,
+        1.5,
+        0.8
+      ],
+      "vonMises_spitze_MPa": 15.55,
+      "spitze_ort_mm": [
+        -12.6,
+        1.5,
+        0.8
+      ],
+      "sicherheit_gegen_dehngrenze": 5.15,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 0.044,
+        "drehung_grad": 0.051
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 0.075,
+        "drehung_grad": 0.069
+      },
+      "lager_N": [
+        6.139,
+        -0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -14.9,
+        0.0,
+        -4.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 1.32,
+      "arm_mitte_stab": {
+        "schub_MPa": 0.0,
+        "biegung_quer_MPa": 0.0,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 0.14
+      }
+    },
+    {
+      "fall": "Last in Blechebene",
+      "blech_mm": 1.5,
+      "netz_mm": 3.0,
+      "knoten": 12629,
+      "elemente": 6084,
+      "vonMises_ungestoert_MPa": 15.37,
+      "ort_mm": [
+        -13.0,
+        0.8,
+        0.5
+      ],
+      "vonMises_spitze_MPa": 15.37,
+      "spitze_ort_mm": [
+        -13.0,
+        0.8,
+        0.5
+      ],
+      "sicherheit_gegen_dehngrenze": 5.2,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 0.044,
+        "drehung_grad": 0.051
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 0.075,
+        "drehung_grad": 0.069
+      },
+      "lager_N": [
+        6.139,
+        0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -14.9,
+        -0.0,
+        -4.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 1.29,
+      "arm_mitte_stab": {
+        "schub_MPa": 0.0,
+        "biegung_quer_MPa": 0.0,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 0.14
+      }
+    }
+  ]
+}

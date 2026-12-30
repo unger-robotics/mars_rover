@@ -8,6 +8,7 @@
 
 | Aufgabe | Unterlage | Was sie beantwortet |
 |:---|:---|:---|
+| Die Radlasten untersuchen | [Fahrwerk im Messlabor](https://www.messlabor.cloud/mars-rover-simulation.html) · [FreeCAD und FEM](../cad/README.md) | Was passiert an einem einseitigen Hindernis und welche Annahmen stecken in der Rechnung? |
 | Einen Einstieg wählen | [Lernübersicht auf einer DIN-A4-Seite](projekt/Lernübersicht_eine-seite-din-a4.md) | Welcher freiwillige Versuch passt zu welchem der zwölf Module? |
 | Ohne Rover beginnen | [Benutzerinfo](projekt/Benutzerinfo.md) | Wie lese ich den Lernweg und wie prüfe ich F1 bis F3 am Mac? |
 | Die Marsmission verstehen | [Curiosity V0.2](projekt/Anforderungsauftrag-Curiosity-V0.2.md) und [Vorfassung V0.1](projekt/Anforderungsauftrag-Curiosity-V0.1.md) | Wie gewinnt Curiosity trotz knapper Energie und Verschleiß wissenschaftliche Erkenntnisse? |

@@ -1,0 +1,167 @@
+{
+  "kennung": "155911b77b4a",
+  "bauteil": "Rocker links, Platte D",
+  "faelle": {
+    "versatz": {
+      "fall": "Last in Radmitte",
+      "blech_mm": 1.5,
+      "netz_mm": 1.5,
+      "knoten": 32048,
+      "elemente": 15652,
+      "vonMises_ungestoert_MPa": 102.82,
+      "ort_mm": [
+        -53.7,
+        1.5,
+        -53.0
+      ],
+      "vonMises_spitze_MPa": 108.04,
+      "spitze_ort_mm": [
+        2.3,
+        -0.1,
+        -2.6
+      ],
+      "sicherheit_gegen_dehngrenze": 0.78,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 4.691,
+        "drehung_grad": 5.414
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 3.688,
+        "drehung_grad": 4.754
+      },
+      "lager_N": [
+        6.139,
+        -0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -948.0,
+        -0.0,
+        -293.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 87.26,
+      "arm_mitte_stab": {
+        "schub_MPa": 47.96,
+        "biegung_quer_MPa": 27.96,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 87.7
+      }
+    },
+    "ebene": {
+      "fall": "Last in Blechebene",
+      "blech_mm": 1.5,
+      "netz_mm": 1.5,
+      "knoten": 32048,
+      "elemente": 15652,
+      "vonMises_ungestoert_MPa": 15.59,
+      "ort_mm": [
+        -13.0,
+        0.8,
+        0.5
+      ],
+      "vonMises_spitze_MPa": 15.59,
+      "spitze_ort_mm": [
+        -13.0,
+        0.8,
+        0.5
+      ],
+      "sicherheit_gegen_dehngrenze": 5.13,
+      "bogie": {
+        "kraft_N": 11.442,
+        "anheben_mm": 0.044,
+        "drehung_grad": 0.051
+      },
+      "hinterrad": {
+        "kraft_N": 9.306,
+        "anheben_mm": 0.075,
+        "drehung_grad": 0.069
+      },
+      "lager_N": [
+        6.139,
+        0.0,
+        -19.819
+      ],
+      "lagermoment_Nmm": [
+        -14.9,
+        0.0,
+        -4.6
+      ],
+      "abweichung_kraft_N": 0.0,
+      "abweichung_moment_Nmm": 0.0,
+      "arm_mitte_FEM_MPa": 1.33,
+      "arm_mitte_stab": {
+        "schub_MPa": 0.0,
+        "biegung_quer_MPa": 0.0,
+        "laengs_MPa": -0.14,
+        "vonMises_MPa": 0.14
+      }
+    }
+  },
+  "masse_zeichnung": {
+    "radstand_v": 114.4806,
+    "radstand_h": 114.1983,
+    "laenge": 303.6789,
+    "x_gelenk": 76.8957,
+    "z_gelenk": 68.0824,
+    "z_dreh": 91.9006,
+    "z_deck": 111.2045,
+    "hoehe": 181.5779,
+    "boden_frei": 63.5923,
+    "rad_d": 75.0,
+    "spur_v": 220.6,
+    "breite": 257.6,
+    "spur_h": 209.6,
+    "balken_l": 138.7,
+    "balken_x": 37.1178,
+    "panel_l": 170.0,
+    "nick": 4.0,
+    "arm_v": 80.5,
+    "motor_u": 69.65,
+    "motor_w": 59.85,
+    "koppel_u": 4.0,
+    "koppel_w": 13.2,
+    "lochabstand": 17.5,
+    "arm_b": 16.0,
+    "nase": 14.0,
+    "bogen_u1": 17.0,
+    "bogen_u2": 36.0,
+    "bogen_r1": 45.0,
+    "bogen_r2": 77.0,
+    "bogen_r3": 93.0,
+    "motor_w0": 12.8,
+    "rocker_loch": 3.2,
+    "rocker_blech": 1.5,
+    "bogie_arm_v": 41.5,
+    "bogie_arm_m": 41.5,
+    "bogie_loch": 10.1,
+    "bogie_lochabstand": 17.5,
+    "bogie_loch_m0": 10.1,
+    "bogie_loch_m": 17.5,
+    "bogie_arm_b": 16.0,
+    "bogie_loch_d": 3.2,
+    "bogie_blech": 1.5,
+    "oben_l": 144.0,
+    "seite_l": 170.0,
+    "chassis_l": 181.0,
+    "front_h": 41.4,
+    "seite_h": 29.3,
+    "schraeg_h": 9.7,
+    "achse_x": 13.6,
+    "achse_t": 18.4,
+    "halter_loch": 32.0,
+    "seite_loch": 3.2,
+    "chassis_b": 94.0,
+    "us_abstand": 25.8,
+    "us_t": 29.5,
+    "us_d": 18.1,
+    "fase": 6.0,
+    "saeule_x": 64.0,
+    "saeule_mitte": 3.0,
+    "saeule_y": 74.0,
+    "balken_mitte": 25.0
+  }
+}

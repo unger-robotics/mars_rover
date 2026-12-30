@@ -1,0 +1,7 @@
+*.FCStd[0-9]*
+*.FCBak
+*.blend[0-9]*
+__pycache__/
+*.pyc
+/Test/*/
+/Fotoabgleich.*

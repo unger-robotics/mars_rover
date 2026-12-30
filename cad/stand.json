@@ -1,0 +1,42 @@
+{
+  "Blender/Mars-Rover-Film.mp4": {
+    "haengt_an": "anzeige",
+    "kennung": "286d1c0e647f",
+    "sha256": "832e27bc806ca5df"
+  },
+  "Blender/Mars-Rover.blend": {
+    "haengt_an": "anzeige",
+    "kennung": "286d1c0e647f",
+    "sha256": "c281f8eea7277dfc"
+  },
+  "FEM/Ergebnis.json": {
+    "haengt_an": "ergebnis",
+    "kennung": "22de44c5e76c",
+    "sha256": "2fe4f8302f8a7a7f"
+  },
+  "FEM/Netzstudie.json": {
+    "haengt_an": "netzstudie",
+    "kennung": "66ba4d8f5705",
+    "sha256": "74882d6b9ef6a508"
+  },
+  "Mars-Rover-Zeichnung-A3.pdf": {
+    "haengt_an": "geometrie",
+    "kennung": "36adbe58c161",
+    "sha256": "da0c72695bbb38c4"
+  },
+  "Mars-Rover.step": {
+    "haengt_an": "geometrie",
+    "kennung": "36adbe58c161",
+    "sha256": "d23585d48a68c1e5"
+  },
+  "Quellen/netze.json": {
+    "haengt_an": "anzeige",
+    "kennung": "286d1c0e647f",
+    "sha256": "7dfe7d1cc19b6223"
+  },
+  "Simulation/Mars-Rover-Simulation.html": {
+    "haengt_an": "anzeige",
+    "kennung": "286d1c0e647f",
+    "sha256": "38cde086c1de273c"
+  }
+}

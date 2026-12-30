@@ -1,0 +1,990 @@
+{
+ "testmass": "blech",
+ "wert_mm": 2.0,
+ "stand_vor_aenderung": {
+  "FCStd: Ergebnis FEM_versatz": "aktuell",
+  "FCStd: Ergebnis FEM_ebene": "aktuell",
+  "Mars-Rover-Zeichnung-A3.pdf": "aktuell",
+  "Mars-Rover.step": "aktuell",
+  "FEM/Ergebnis.json": "aktuell",
+  "FEM/Netzstudie.json": "aktuell",
+  "Quellen/netze.json": "aktuell",
+  "Blender/Mars-Rover.blend": "aktuell",
+  "Blender/Mars-Rover-Film.mp4": "aktuell",
+  "Simulation/Mars-Rover-Simulation.html": "aktuell"
+ },
+ "stand_nach_aenderung": {
+  "FCStd: Ergebnis FEM_versatz": "veraltet",
+  "FCStd: Ergebnis FEM_ebene": "veraltet",
+  "Mars-Rover-Zeichnung-A3.pdf": "veraltet",
+  "Mars-Rover.step": "veraltet",
+  "FEM/Ergebnis.json": "veraltet",
+  "FEM/Netzstudie.json": "veraltet",
+  "Quellen/netze.json": "veraltet",
+  "Blender/Mars-Rover.blend": "veraltet",
+  "Blender/Mars-Rover-Film.mp4": "veraltet",
+  "Simulation/Mars-Rover-Simulation.html": "veraltet"
+ },
+ "einzelaenderungen": [
+  {
+   "mass": "blech",
+   "neu": "2 mm",
+   "vorlagen": [
+    "V_Chassis",
+    "V_Halter",
+    "V_Rocker",
+    "V_Bogie",
+    "V_Koppel",
+    "V_Balken",
+    "V_Achsschraube",
+    "V_Gelenkschraube",
+    "V_Balkenschraube_aussen",
+    "V_Balkenschraube_mitte",
+    "V_Motorschrauben",
+    "V_Querleisten",
+    "V_Platte_L",
+    "V_Panel",
+    "V_Zellen",
+    "V_Akku",
+    "V_Bodenplatte",
+    "V_Bodenbolzen",
+    "V_RGB_Leisten",
+    "V_US_Platine",
+    "V_US_Kapseln",
+    "V_US_Gitter",
+    "V_Platte_G",
+    "V_Kamerahalter",
+    "V_Kamerakaefig",
+    "V_Schraubenkoepfe"
+   ],
+   "lagen": 66,
+   "zeichnung": {
+    "hoehe": [
+     181.5779,
+     182.5754
+    ],
+    "spur_v": [
+     220.6,
+     222.6
+    ],
+    "breite": [
+     257.6,
+     259.6
+    ],
+    "spur_h": [
+     209.6,
+     210.6
+    ],
+    "rocker_blech": [
+     1.5,
+     2.0
+    ],
+    "bogie_blech": [
+     1.5,
+     2.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "arm_v",
+   "neu": "90 mm",
+   "vorlagen": [
+    "V_Rocker",
+    "V_Koppel"
+   ],
+   "lagen": 111,
+   "zeichnung": {
+    "radstand_h": [
+     114.1983,
+     122.8181
+    ],
+    "laenge": [
+     303.6789,
+     312.2987
+    ],
+    "x_gelenk": [
+     76.8957,
+     86.375
+    ],
+    "z_dreh": [
+     91.9006,
+     93.3679
+    ],
+    "z_deck": [
+     111.2045,
+     112.6718
+    ],
+    "hoehe": [
+     181.5779,
+     183.0452
+    ],
+    "boden_frei": [
+     63.5923,
+     65.0597
+    ],
+    "arm_v": [
+     80.5,
+     90.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "motor_w",
+   "neu": "65 mm",
+   "vorlagen": [
+    "V_Rocker",
+    "V_Koppel"
+   ],
+   "lagen": 111,
+   "zeichnung": {
+    "radstand_h": [
+     114.1983,
+     116.6594
+    ],
+    "laenge": [
+     303.6789,
+     306.1399
+    ],
+    "x_gelenk": [
+     76.8957,
+     76.1893
+    ],
+    "z_dreh": [
+     91.9006,
+     94.0717
+    ],
+    "z_deck": [
+     111.2045,
+     113.3756
+    ],
+    "hoehe": [
+     181.5779,
+     183.749
+    ],
+    "boden_frei": [
+     63.5923,
+     65.7635
+    ],
+    "motor_w": [
+     59.85,
+     65.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "arm_b",
+   "neu": "14 mm",
+   "vorlagen": [
+    "V_Rocker",
+    "V_Bogie"
+   ],
+   "lagen": 0,
+   "zeichnung": {
+    "arm_b": [
+     16.0,
+     14.0
+    ],
+    "bogen_r3": [
+     93.0,
+     91.0
+    ],
+    "bogie_arm_b": [
+     16.0,
+     14.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "bogen_r2",
+   "neu": "85 mm",
+   "vorlagen": [
+    "V_Rocker"
+   ],
+   "lagen": 0,
+   "zeichnung": {
+    "bogen_r2": [
+     77.0,
+     85.0
+    ],
+    "bogen_r3": [
+     93.0,
+     101.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "bogie_arm",
+   "neu": "46 mm",
+   "vorlagen": [
+    "V_Bogie",
+    "V_Koppel"
+   ],
+   "lagen": 111,
+   "zeichnung": {
+    "radstand_v": [
+     114.4806,
+     120.8445
+    ],
+    "radstand_h": [
+     114.1983,
+     110.4182
+    ],
+    "laenge": [
+     303.6789,
+     306.2627
+    ],
+    "x_gelenk": [
+     76.8957,
+     77.3252
+    ],
+    "z_gelenk": [
+     68.0824,
+     71.2643
+    ],
+    "z_dreh": [
+     91.9006,
+     93.6489
+    ],
+    "z_deck": [
+     111.2045,
+     112.9527
+    ],
+    "hoehe": [
+     181.5779,
+     183.3261
+    ],
+    "boden_frei": [
+     63.5923,
+     65.3406
+    ],
+    "bogie_arm_v": [
+     41.5,
+     46.0
+    ],
+    "bogie_arm_m": [
+     41.5,
+     46.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "lochabstand",
+   "neu": "17.3 mm",
+   "vorlagen": [
+    "V_Rocker",
+    "V_Bogie",
+    "V_Koppel",
+    "V_Motorschrauben"
+   ],
+   "lagen": 111,
+   "zeichnung": {
+    "radstand_v": [
+     114.4806,
+     114.3392
+    ],
+    "radstand_h": [
+     114.1983,
+     114.2564
+    ],
+    "laenge": [
+     303.6789,
+     303.5956
+    ],
+    "x_gelenk": [
+     76.8957,
+     76.9055
+    ],
+    "z_gelenk": [
+     68.0824,
+     68.1531
+    ],
+    "z_dreh": [
+     91.9006,
+     91.9396
+    ],
+    "z_deck": [
+     111.2045,
+     111.2435
+    ],
+    "hoehe": [
+     181.5779,
+     181.6168
+    ],
+    "boden_frei": [
+     63.5923,
+     63.6313
+    ],
+    "lochabstand": [
+     17.5,
+     17.3
+    ],
+    "bogie_lochabstand": [
+     17.5,
+     17.3
+    ],
+    "bogie_loch_m": [
+     17.5,
+     17.3
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "rad_d",
+   "neu": "80 mm",
+   "vorlagen": [
+    "V_Reifen",
+    "V_Profil"
+   ],
+   "lagen": 109,
+   "zeichnung": {
+    "laenge": [
+     303.6789,
+     308.6789
+    ],
+    "z_gelenk": [
+     68.0824,
+     70.5824
+    ],
+    "z_dreh": [
+     91.9006,
+     94.4006
+    ],
+    "z_deck": [
+     111.2045,
+     113.7045
+    ],
+    "hoehe": [
+     181.5779,
+     184.0779
+    ],
+    "boden_frei": [
+     63.5923,
+     66.0923
+    ],
+    "rad_d": [
+     75.0,
+     80.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "rad_b",
+   "neu": "30 mm",
+   "vorlagen": [
+    "V_Reifen",
+    "V_Profil",
+    "V_Felge",
+    "V_Radschraube"
+   ],
+   "lagen": 28,
+   "zeichnung": {
+    "spur_v": [
+     220.6,
+     213.6
+    ],
+    "breite": [
+     257.6,
+     243.6
+    ],
+    "spur_h": [
+     209.6,
+     202.6
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "chassis_l",
+   "neu": "190 mm",
+   "vorlagen": [
+    "V_Chassis",
+    "V_US_Platine",
+    "V_US_Kapseln",
+    "V_US_Gitter",
+    "V_Platte_G",
+    "V_Nieten"
+   ],
+   "lagen": 0,
+   "zeichnung": {
+    "boden_frei": [
+     63.5923,
+     63.2784
+    ],
+    "chassis_l": [
+     181.0,
+     190.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "chassis_b",
+   "neu": "100 mm",
+   "vorlagen": [
+    "V_Chassis",
+    "V_Koppel",
+    "V_RGB_Leisten"
+   ],
+   "lagen": 74,
+   "zeichnung": {
+    "spur_v": [
+     220.6,
+     226.6
+    ],
+    "breite": [
+     257.6,
+     263.6
+    ],
+    "spur_h": [
+     209.6,
+     215.6
+    ],
+    "chassis_b": [
+     94.0,
+     100.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "achse_t",
+   "neu": "20 mm",
+   "vorlagen": [
+    "V_Chassis",
+    "V_Koppel"
+   ],
+   "lagen": 39,
+   "zeichnung": {
+    "z_deck": [
+     111.2045,
+     112.8006
+    ],
+    "hoehe": [
+     181.5779,
+     183.174
+    ],
+    "boden_frei": [
+     63.5923,
+     65.1884
+    ],
+    "balken_x": [
+     37.1178,
+     37.0062
+    ],
+    "achse_t": [
+     18.4,
+     20.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "balken_l",
+   "neu": "144 mm",
+   "vorlagen": [
+    "V_Koppel",
+    "V_Balken"
+   ],
+   "lagen": 2,
+   "zeichnung": {
+    "balken_l": [
+     138.7,
+     144.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "saeule_h",
+   "neu": "40 mm",
+   "vorlagen": [
+    "V_Saeulen",
+    "V_Querleisten",
+    "V_Platte_L",
+    "V_Panel",
+    "V_Zellen"
+   ],
+   "lagen": 0,
+   "zeichnung": {
+    "hoehe": [
+     181.5779,
+     161.6266
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "panel_x",
+   "neu": "35 mm",
+   "vorlagen": [
+    "V_Panel",
+    "V_Zellen"
+   ],
+   "lagen": 0,
+   "zeichnung": {
+    "hoehe": [
+     181.5779,
+     180.5315
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "nick",
+   "neu": "2 deg",
+   "vorlagen": [
+    "V_Koppel"
+   ],
+   "lagen": 43,
+   "zeichnung": {
+    "z_deck": [
+     111.2045,
+     110.764
+    ],
+    "hoehe": [
+     181.5779,
+     178.9923
+    ],
+    "boden_frei": [
+     63.5923,
+     66.2308
+    ],
+    "balken_x": [
+     37.1178,
+     37.882
+    ],
+    "nick": [
+     4.0,
+     2.0
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "bohrung",
+   "neu": "3.4 mm",
+   "vorlagen": [
+    "V_Chassis",
+    "V_Halter",
+    "V_Rocker",
+    "V_Bogie",
+    "V_Koppel",
+    "V_Achsscheibe",
+    "V_Gelenkscheibe",
+    "V_Querleisten"
+   ],
+   "lagen": 0,
+   "zeichnung": {
+    "rocker_loch": [
+     3.2,
+     3.4
+    ],
+    "bogie_loch_d": [
+     3.2,
+     3.4
+    ],
+    "seite_loch": [
+     3.2,
+     3.4
+    ]
+   },
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "R3_1_x",
+   "neu": "-6 mm",
+   "vorlagen": [
+    "V_Chassis",
+    "V_Bolzen"
+   ],
+   "lagen": 0,
+   "zeichnung": {},
+   "veraltet": [
+    "geometrie",
+    "anzeige",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "stein_h",
+   "neu": "20 mm",
+   "vorlagen": [],
+   "lagen": 0,
+   "zeichnung": {},
+   "veraltet": [
+    "anzeige"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "masse_ges",
+   "neu": "1.2 kg",
+   "vorlagen": [],
+   "lagen": 0,
+   "zeichnung": {},
+   "veraltet": [
+    "anzeige",
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "lastfaktor",
+   "neu": "2",
+   "vorlagen": [],
+   "lagen": 0,
+   "zeichnung": {},
+   "veraltet": [
+    "netzstudie",
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  },
+  {
+   "mass": "netz",
+   "neu": "2 mm",
+   "vorlagen": [],
+   "lagen": 0,
+   "zeichnung": {},
+   "veraltet": [
+    "fem",
+    "ergebnis"
+   ],
+   "koerper_gueltig": true,
+   "skizzen_bestimmt": true,
+   "fem_flaechen_gefunden": true,
+   "massfehler": []
+  }
+ ],
+ "nach_zuruecksetzen_abweichend": [],
+ "rundlauf": {
+  "gleich": true,
+  "abweichend": []
+ },
+ "ueberschneidungen_je_fahrweg_mm": {
+  "0": [],
+  "219": [],
+  "461": [],
+  "801": [],
+  "909": [],
+  "1034": [],
+  "1151": []
+ },
+ "stand_nach_ableitung": {
+  "FCStd: Ergebnis FEM_versatz": "aktuell",
+  "FCStd: Ergebnis FEM_ebene": "aktuell",
+  "Mars-Rover-Zeichnung-A3.pdf": "aktuell",
+  "Mars-Rover.step": "aktuell",
+  "FEM/Ergebnis.json": "aktuell",
+  "FEM/Netzstudie.json": "aktuell",
+  "Quellen/netze.json": "aktuell",
+  "Blender/Mars-Rover.blend": "aktuell",
+  "Blender/Mars-Rover-Film.mp4": "aktuell",
+  "Simulation/Mars-Rover-Simulation.html": "aktuell"
+ },
+ "zeichnung_geaendert": {
+  "hoehe": [
+   181.5779,
+   182.5754
+  ],
+  "spur_v": [
+   220.6,
+   222.6
+  ],
+  "breite": [
+   257.6,
+   259.6
+  ],
+  "spur_h": [
+   209.6,
+   210.6
+  ],
+  "rocker_blech": [
+   1.5,
+   2.0
+  ],
+  "bogie_blech": [
+   1.5,
+   2.0
+  ]
+ },
+ "zeichnung_sofort_gleich_abgeleitet": true,
+ "fem": {
+  "versatz": {
+   "vonMises_ungestoert_MPa": [
+    102.82,
+    58.96
+   ],
+   "arm_mitte_FEM_MPa": [
+    87.26,
+    50.78
+   ],
+   "sicherheit_gegen_dehngrenze": [
+    0.78,
+    1.36
+   ],
+   "anheben_bogie_mm": [
+    4.691,
+    2.104
+   ],
+   "arm_mitte_stab_MPa": [
+    87.7,
+    51.05
+   ]
+  },
+  "ebene": {
+   "vonMises_ungestoert_MPa": [
+    15.59,
+    11.71
+   ],
+   "arm_mitte_FEM_MPa": [
+    1.33,
+    1.0
+   ],
+   "sicherheit_gegen_dehngrenze": [
+    5.13,
+    6.83
+   ],
+   "anheben_bogie_mm": [
+    0.044,
+    0.033
+   ],
+   "arm_mitte_stab_MPa": [
+    0.14,
+    0.11
+   ]
+  }
+ },
+ "kinematik_original": {
+  "stellungen": 1301,
+  "kontaktfehler_mm": 1.0093970104207983e-10,
+  "radlast_N": {
+   "kleinste": [
+    1.859,
+    "MR",
+    684.0
+   ],
+   "groesste": [
+    2.854,
+    "HL",
+    909.0
+   ]
+  },
+  "lastsumme_fehler_N": 7.105427357601002e-15,
+  "radlast_gegen_lageenergie_N": 0.00010123576664344824,
+  "groesste_neigung_grad": {
+   "chassis": 8.28,
+   "rocker": 8.38,
+   "rollen": 2.87,
+   "bogie_gegen_rocker": 16.57
+  },
+  "python_gegen_javascript": 1.0231815394945443e-12
+ },
+ "kinematik_kopie": {
+  "stellungen": 1301,
+  "kontaktfehler_mm": 1.0011547146859812e-10,
+  "radlast_N": {
+   "kleinste": [
+    1.879,
+    "MR",
+    684.0
+   ],
+   "groesste": [
+    2.812,
+    "HL",
+    909.0
+   ]
+  },
+  "lastsumme_fehler_N": 7.105427357601002e-15,
+  "radlast_gegen_lageenergie_N": 0.00012978969242016802,
+  "groesste_neigung_grad": {
+   "chassis": 8.28,
+   "rocker": 8.39,
+   "rollen": 2.85,
+   "bogie_gegen_rocker": 16.57
+  },
+  "python_gegen_javascript": 9.094947017729282e-13
+ },
+ "original_unveraendert": true,
+ "dauer_s": 301
+}
