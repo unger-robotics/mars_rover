@@ -6,7 +6,9 @@
 
 **Ergebnis am 30.12.2026** · 95 Testläufe am Rechner bestanden. Alle vier Fahrprofile und alle elf Beispiele kompiliert und gelinkt, ohne Compilerwarnungen. Die vier Leitfäden sind unverändert. `make konventionen` meldete **0 Namenshinweise und 0 Doxygen-Warnungen**. Kein Upload und keine Messung am Fahrzeug.
 
-**Abgrenzung zum [Anforderungsauftrag V0.2](Anforderungsauftrag-V0.2.md).** Der geprüfte Fahrprogrammstand ist `a1e5ea2`. Die Fehlerkennungen F1 bis F4 sind von F-01 bis F-20 im Entwurf unabhängig. AP0 bis AP10, der gesperrte Neustart, das Dashboard, die Assistenz und die automatischen Fahrfunktionen haben noch keine Abnahme. Die [Vorfassung V0.1](Anforderungsauftrag-V0.1.md) bleibt erhalten.
+**[Lernweg Curiosity V0.2](Anforderungsauftrag-Curiosity-V0.2.md).** Die zwölf Lernmodule C01 bis C12 enthalten 36 geplante fachliche Prüffälle. Die 95 Rechnertests prüfen die vorhandene Fahrsoftware. Sie erfüllen keinen dieser Lernnachweise. Die [Curiosity-Vorfassung V0.1](Anforderungsauftrag-Curiosity-V0.1.md) bleibt zum Vergleich erhalten.
+
+**Abgrenzung zum [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md).** Der geprüfte Fahrprogrammstand ist `a1e5ea2`. Die Fehlerkennungen F1 bis F4 sind von F-01 bis F-20 im Entwurf unabhängig. AP0 bis AP10, der gesperrte Neustart, das Dashboard, die Assistenz und die automatischen Fahrfunktionen haben noch keine Abnahme. Die [Vorfassung V0.1](Anforderungsauftrag-V0.1.md) bleibt erhalten.
 
 Ausgangsstand war [0d8ca8c auf main](https://github.com/unger-robotics/mars_rover/tree/0d8ca8c28f5fb3be0e4d8e70666c4dd76f55bfaf) mit den lokalen Tests vom 29.12.2026. Am 30.12.2026 gab es drei getrennte Vergleiche.
 
@@ -183,7 +185,7 @@ Die 22 Meldungen aus `-Wunused-result` und die zwei aus `-Wformat` sind behoben.
 
 ### HTML-Dokumentation und Testverweise
 
-`make html` erzeugt `docs/doxygen/html/index.html`. Die Startseite verlinkt auf dieses Protokoll und das Praxisheft. Unter „Requirements“ lassen sich F1 bis F4 zur Implementierung und zum Testprogramm verfolgen. Die Verweise dokumentieren die Zuordnung. Das tatsächliche Ergebnis liefert `make test`.
+`make html` erzeugt `docs/doxygen/html/index.html`. Doxygen liest die Projektunterlagen aus `docs/projekt/`. Im Seitenindex stehen Lernweg und Firmware-Auftrag jeweils mit Versionsnummer. Die [Dokumentation](../README.md) führt direkt zu C01 bis C12. Unter „Requirements“ lassen sich F1 bis F4 zur Implementierung und zum Testprogramm verfolgen. Das tatsächliche Ergebnis liefert `make test`.
 
 Der [Markdown-Filter](../../scripts/doxy_markdown.py) bereitet Überschriften, Einheiten, Formeln und lokale Pfade ausschließlich für den HTML-Build auf. Dazu werden Python 3, Graphviz und LaTeX mit `amsmath` verwendet. Bei der vollständigen HTML-Erzeugung sank die Zahl der Warnungen von 12 auf 0. Die früheren 12 Warnungen waren bereits in den 22 Meldungen der strengen Prüfung enthalten.
 
@@ -262,17 +264,25 @@ Der frühere Bytevergleich bezog sich allein auf die Umbenennung. Mit den neuen 
 
 `make doku` baut die HTML-Seiten und alle aktuellen PDFs. Für die PDFs liest der Build aus dem lokalen Git-Klon von `schreiben_md_pdf` nur Makefile und LaTeX-Werkzeuge des geprüften Commits. Der Standardpfad ist `../../../latex/schreiben_md_pdf_github` relativ zum Rover-Repository. Für einen anderen Klon bei den betroffenen Make-Zielen `VORLAGE="/Pfad/zum/Klon"` ergänzen. Benötigt werden Git, GNU Make, Python 3, Pandoc, XeLaTeX, qpdf und pdfinfo. Für HTML zusätzlich Doxygen, Graphviz und LaTeX einrichten.
 
-Der Satz erfolgt unter `.pio/satz/`. Die PDFs stehen nach Struktur- und Linkprüfung neben ihren Markdown-Quellen. Das Lernblatt erhält eine eigene Prüfung von Seitenzahl, Format und Ausrichtung. Die Vorfassung lässt sich bei Bedarf mit `make auftrag AUFTRAG=docs/projekt/Anforderungsauftrag-V0.1` setzen.
+Der Satz erfolgt unter `.pio/satz/`. Die PDFs stehen nach Struktur- und Linkprüfung neben ihren Markdown-Quellen. Das Lernblatt erhält eine eigene Prüfung von Seitenzahl, Format und Ausrichtung.
 
 | Dokument | Einzelaufruf | A4-Seiten |
 |:---|:---|---:|
-| [Auftrag V0.2](Anforderungsauftrag-V0.2.md) | `make auftrag` | 18 |
+| [Curiosity V0.2](Anforderungsauftrag-Curiosity-V0.2.md) | `make curiosity` | 21 |
+| [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md) | `make auftrag` | 18 |
 | [Praxisheft](GalaxyRVR-Praxis.md) | `make pdf` | 5 |
-| [Benutzerinfo](Benutzerinfo.md) | `make benutzerinfo` | 3 |
-| [Entwicklerinfo](Entwicklerinfo.md) | `make entwicklerinfo` | 4 |
+| [Benutzerinfo](Benutzerinfo.md) | `make benutzerinfo` | 4 |
+| [Entwicklerinfo](Entwicklerinfo.md) | `make entwicklerinfo` | 5 |
 | [Lernübersicht](Lernübersicht_eine-seite-din-a4.md) | `make lernuebersicht` | 1 |
 
-### Dokumentprüfung V0.2 am 30.12.2026
+**Vorfassungen einzeln setzen**
+
+```bash
+make curiosity CURIOSITY=docs/projekt/Anforderungsauftrag-Curiosity-V0.1
+make auftrag AUFTRAG=docs/projekt/Anforderungsauftrag-V0.1
+```
+
+### Frühere Dokumentprüfung zum Firmware-Auftrag V0.2 am 30.12.2026
 
 | Prüfung | Beobachtung |
 |:---|:---|
@@ -285,3 +295,18 @@ Der Satz erfolgt unter `.pio/satz/`. Die PDFs stehen nach Struktur- und Linkprü
 | Regression der vorhandenen Software | 29 Uno-, 31 XIAO- und 35 Beispieltestläufe erneut bestanden. F1 bis F3 separat wiederholt. Vier Leitfäden bestätigt, jeweils null Namenshinweise und Doxygen-Warnungen. Die vier vorhandenen Firmwaredateien stimmen mit den oben protokollierten Prüfsummen überein. |
 
 Die Dokumentprüfung und die Rechnertests ergeben keine Fahrzeugabnahme. In dieser Iteration blieb die Fahrfirmware unverändert. Es gab keinen Firmware-Upload und keine Bedienprobe des geplanten Dashboards auf iPhone, iPad oder Mac.
+
+### Dokumentprüfung zum Lernweg Curiosity V0.2 am 30.12.2026
+
+**Ausgangsstand** · `b14cfba` auf `main`. Die Markdown-Fassungen des Lernwegs V0.1 und V0.2 wurden mit ihren vor der Einbindung ermittelten SHA-256-Prüfsummen verglichen. Beide Texte blieben unverändert.
+
+| Prüfung | Beobachtung |
+|:---|:---|
+| Modulplan | Zwölf Entscheidungen, vier Abschnitte und zwölf Module. Je Modul zwei Fachziele, eine Langzeitfrage, vier Kennungen für Lernziele, Ergebnis, Prüfung und Kriterium sowie drei Prüffälle. Sechs Transferfragen verbinden je zwei Module. |
+| Versuchszuordnung | Alle zehn Zuordnungen von MR-01 bis MR-10 zu den Lernmodulen stimmen zwischen Lernübersicht und Lernweg überein. Alle zugehörigen Arbeitspakete entsprechen dem Firmware-Auftrag. |
+| PDF-Satz mit `schreiben_md_pdf` | `make doku` erzeugte sechs PDFs mit zusammen 54 DIN-A4-Seiten. qpdf meldete keine Strukturfehler. Alle 105 internen Sprungverweise und 42 lokalen Dateiverweise haben ein Ziel. Tabellen, Umbrüche und Quellen in der gerenderten Fassung kontrolliert. |
+| Lernübersicht | Der erste Entwurf mit zehn einzelnen Versuchszeilen benötigte zwei Seiten. `make lernuebersicht` lehnte ihn vor der Übernahme ab. Mit zwei Spalten für die Versuche passen alle zwölf Module, Einstieg und Abschluss auf eine DIN-A4-Seite im Hochformat. |
+| Markdown und HTML | In 18 Markdown-Dateien einschließlich der lokalen Projektübersicht alle relativen Ziele geprüft. Doxygen erzeugte für die ausgewählten Projektdateien 121 HTML-Dateien ohne Warnungen. Alle lokalen Verweise einschließlich der zwölf Modulsprünge aus der Dokumentation führen zum Ziel. |
+| Lokale Regression | `make test` bestand mit 29 Uno-, 31 XIAO- und 35 Beispieltestläufen. `make fehlerfaelle` bestätigte F1 bis F3 separat. `make konventionen` bestätigte alle vier Leitfäden, 0 Namenshinweise und 0 Doxygen-Warnungen. |
+
+**Offen bleiben** die fachliche Prüfung der Hefte, die Lernkontrollen und die Fahrzeugabnahmen. Die Fahrfirmware blieb unverändert. Es gab weder einen Upload noch eine Messfahrt.

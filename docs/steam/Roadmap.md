@@ -11,9 +11,15 @@ phase: "2.0"
 
 Die frühere Phase 1 hat Regelung, Koppelnavigation und eine überwachte Wende hervorgebracht. Die IR-Diagnose am Uno ist implementiert. Die Schaltschwellen müssen am Fahrzeug geprüft werden. Das [Prüfprotokoll](../projekt/README.md) trennt Softwarebefund und Erprobung am Fahrzeug.
 
-## Planungsstand V0.2
+## Lernweg Curiosity V0.2
 
-Der [Anforderungsauftrag V0.2](../projekt/Anforderungsauftrag-V0.2.md) ordnet die Weiterentwicklung elf Arbeitspaketen zu. AP0 bis AP10 sind offen. Die bisherige Phasennummerierung gehört zur Projekthistorie. Für die Versuchsfragen gibt es eine [Lernübersicht auf einer Seite](../projekt/Lernübersicht_eine-seite-din-a4.md).
+Der [Lernweg Curiosity](../projekt/Anforderungsauftrag-Curiosity-V0.2.md) ist unabhängig von den Arbeitspaketen der Firmware. Alle zwölf Module sind ohne Fahrzeug geplant. Für die spätere Pilotprüfung sind C05 zur Trägheitsmessung und C11 zur Auswertung der Probe „John Klein“ vorgesehen. In C12 müssen zwei Tagespläne auch bei geringerer Energiereserve, Verschleiß und Sensorausfall beurteilt werden.
+
+Die [Lernübersicht](../projekt/Lernübersicht_eine-seite-din-a4.md) ordnet MR-01 bis MR-10 den Lernmodulen zu. Die folgende Tabelle nennt den frühesten Einstieg am GalaxyRVR. Beispielsweise setzt MR-08 zum Bildalter aus C08 die Kameraanbindung aus AP3 voraus. Die Lernfrage lässt sich vorab anhand vorgegebener Zeitdaten bearbeiten.
+
+## Firmware und Dashboard V0.2
+
+Der [Firmware-Auftrag V0.2](../projekt/Anforderungsauftrag-V0.2.md) ordnet die Weiterentwicklung elf Arbeitspaketen zu. AP0 bis AP10 sind offen. Die bisherige Phasennummerierung gehört zur Projekthistorie.
 
 | Paket | Voraussetzung | Eigenes Ergebnis | Passende Versuche |
 |:---|:---|:---|:---|

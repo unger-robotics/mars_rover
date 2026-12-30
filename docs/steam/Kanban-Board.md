@@ -11,9 +11,11 @@ phase: "2.0"
 
 ## Aktuelle Iteration
 
-- [x] [V0.1](../projekt/Anforderungsauftrag-V0.1.md) kritisch geprüft und zwölf Empfehlungen in [V0.2](../projekt/Anforderungsauftrag-V0.2.md) übernommen.
-- [x] [Benutzerinfo](../projekt/Benutzerinfo.md), [Entwicklerinfo](../projekt/Entwicklerinfo.md) und [Lernübersicht](../projekt/Lernübersicht_eine-seite-din-a4.md) erstellt.
-- [ ] Entwurf abstimmen. Die [elf Pakete](Roadmap.md) und ihre Fahrzeugnachweise bleiben offen.
+- [x] [Firmware-Auftrag V0.1](../projekt/Anforderungsauftrag-V0.1.md) geprüft und zwölf Empfehlungen in [V0.2](../projekt/Anforderungsauftrag-V0.2.md) übernommen.
+- [x] [Lernweg Curiosity V0.1](../projekt/Anforderungsauftrag-Curiosity-V0.1.md) geprüft und zwölf Entscheidungen in [Curiosity V0.2](../projekt/Anforderungsauftrag-Curiosity-V0.2.md) festgehalten.
+- [x] [Benutzerinfo](../projekt/Benutzerinfo.md), [Entwicklerinfo](../projekt/Entwicklerinfo.md) und [Lernübersicht](../projekt/Lernübersicht_eine-seite-din-a4.md) mit beiden Entwürfen verknüpft.
+- [ ] Lernweg abstimmen. Die Pilotprüfung von C05 und C11 sowie alle 36 fachlichen Prüffälle stehen aus.
+- [ ] Firmware-Auftrag abstimmen. Die [elf Pakete](Roadmap.md) und ihre Fahrzeugnachweise bleiben offen.
 
 ## Vorgemerkte Prüfungen am Aufbau
 

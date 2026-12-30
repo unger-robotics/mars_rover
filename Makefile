@@ -3,6 +3,7 @@ VORLAGE ?= $(abspath ../../../latex/schreiben_md_pdf_github)
 STAND := 46c5580ef1f998968b8119c840de1b566661b634
 NOTIZ := docs/projekt/GalaxyRVR-Praxis
 AUFTRAG := docs/projekt/Anforderungsauftrag-V0.2
+CURIOSITY := docs/projekt/Anforderungsauftrag-Curiosity-V0.2
 LERNBLATT := docs/projekt/Lernübersicht_eine-seite-din-a4
 SATZ := .pio/satz/$(STAND)
 HOST := .pio/host/rover_test
@@ -26,7 +27,7 @@ PIO := PLATFORMIO_EXTRA_SCRIPTS=pre:scripts/avr_path.py $(PIO)
 endif
 
 .PHONY: hilfe test test-uno test-xiao test-beispiele fehlerfaelle uno xiao beispiele leitfaeden konventionen html pdf auftrag
-.PHONY: benutzerinfo entwicklerinfo lernuebersicht doku
+.PHONY: curiosity benutzerinfo entwicklerinfo lernuebersicht doku
 hilfe:
 	@echo "make test          Rechnertests für Uno, XIAO und historische Sketches"
 	@echo "make fehlerfaelle  Nur die drei Regressionstests F1, F2 und F3 am Uno-Modell"
@@ -36,11 +37,12 @@ hilfe:
 	@echo "make konventionen  Vier Leitfäden vergleichen, Namen und Doxygen prüfen"
 	@echo "make html          Doxygen-Dokumentation mit verlinktem Index bauen"
 	@echo "make pdf           Praxisheft mit schreiben_md_pdf setzen und prüfen"
-	@echo "make auftrag       Anforderungsauftrag V0.2 setzen und prüfen"
+	@echo "make auftrag       Firmware-Auftrag V0.2 setzen und prüfen"
+	@echo "make curiosity     Lernweg Curiosity V0.2 setzen und prüfen"
 	@echo "make benutzerinfo  Einstieg und Fehlermeldungen als PDF"
 	@echo "make entwicklerinfo  Umgebung, Build und Testablauf als PDF"
 	@echo "make lernuebersicht  Lernblatt auf genau einer DIN-A4-Seite"
-	@echo "make doku          HTML und alle fünf aktuellen PDF-Dokumente"
+	@echo "make doku          HTML und alle sechs aktuellen PDF-Dokumente"
 
 $(HOST) $(HOST)-xiao: $(QUELLEN) $(HEADERS) Makefile
 	@mkdir -p $(@D)
@@ -82,6 +84,9 @@ beispiele:
 auftrag:
 	@$(MAKE) -s pdf NOTIZ=$(AUFTRAG)
 
+curiosity:
+	@$(MAKE) -s pdf NOTIZ=$(CURIOSITY)
+
 benutzerinfo:
 	@$(MAKE) -s pdf NOTIZ=docs/projekt/Benutzerinfo
 
@@ -91,10 +96,11 @@ entwicklerinfo:
 lernuebersicht:
 	@$(MAKE) -s pdf NOTIZ=$(LERNBLATT)
 
-# Die fünf Dokumente verwenden dasselbe Satzverzeichnis nacheinander.
+# Die Dokumente verwenden dasselbe Satzverzeichnis nacheinander.
 doku: html
 	@$(MAKE) -s pdf
 	@$(MAKE) -s auftrag
+	@$(MAKE) -s curiosity
 	@$(MAKE) -s benutzerinfo
 	@$(MAKE) -s entwicklerinfo
 	@$(MAKE) -s lernuebersicht

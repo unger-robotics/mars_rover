@@ -117,7 +117,9 @@ Nutzen Sie diese Tags, um Kontext zu schaffen:
 
 ## 3\. Workflow & Git
 
-Der [Anforderungsauftrag V0.2](docs/projekt/Anforderungsauftrag-V0.2.md) ist eine Planungsfassung. Für eine Dokumentationsänderung die betroffenen [Handreichungen](docs/README.md) und die Verweise auf ältere Fassungen prüfen. `make doku` erzeugt die aktuelle Dokumentation einschließlich der einseitigen Lernübersicht. Die [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) beschreibt die Voraussetzungen.
+Der [Firmware-Auftrag V0.2](docs/projekt/Anforderungsauftrag-V0.2.md) und der [Lernweg Curiosity V0.2](docs/projekt/Anforderungsauftrag-Curiosity-V0.2.md) sind getrennte Planungsfassungen. Bei Änderungen die Lernmodule C01 bis C12, die optionalen Versuche MR-01 bis MR-10 und die Voraussetzungen aus AP0 bis AP10 gegeneinander prüfen. Die Vorfassungen bleiben eigenständig lesbar.
+
+`make curiosity` setzt den Lernweg, `make auftrag` den Firmware-Auftrag. Mit `make doku` die [Handreichungen](docs/README.md) einschließlich der einseitigen Lernübersicht bauen. Die zwölf Modulverweise in Markdown und HTML prüfen. Die [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) nennt die Voraussetzungen.
 
 ### 3.1 Commit-Messages
 

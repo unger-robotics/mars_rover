@@ -10,9 +10,10 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/en/1
 
 ### Dokumentation und Planung am 30.12.2026
 
-- [Anforderungsauftrag V0.2](docs/projekt/Anforderungsauftrag-V0.2.md) mit zwölf Entscheidungen, elf Arbeitspaketen und 20 offenen Abnahmekriterien ergänzt. Der separate Stand V0.1 bleibt erhalten.
-- [Benutzerinfo](docs/projekt/Benutzerinfo.md), [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) und [Lernübersicht](docs/projekt/Lernübersicht_eine-seite-din-a4.md) über die [Dokumentation](docs/README.md) und Doxygen verbunden.
-- `make doku` baut HTML und die fünf aktuellen PDFs. `make lernuebersicht` prüft das Lernblatt auf genau eine DIN-A4-Seite. Die Fahrfirmware bleibt in dieser Dokumentationsrunde unverändert.
+- [Curiosity – Vom Mars zur mobilen Robotik V0.2](docs/projekt/Anforderungsauftrag-Curiosity-V0.2.md) mit vier Lernabschnitten, zwölf Modulen und 36 offenen Prüffällen aufgenommen. Die [Vorfassung V0.1](docs/projekt/Anforderungsauftrag-Curiosity-V0.1.md) bleibt zum Vergleich erhalten.
+- [Firmware-Auftrag V0.2](docs/projekt/Anforderungsauftrag-V0.2.md) mit zwölf Entscheidungen, elf Arbeitspaketen und 20 offenen Abnahmekriterien ergänzt. Der separate Stand V0.1 bleibt erhalten.
+- [Benutzerinfo](docs/projekt/Benutzerinfo.md), [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) und [Lernübersicht](docs/projekt/Lernübersicht_eine-seite-din-a4.md) um den Lernweg ergänzt. Die [Dokumentation](docs/README.md) verlinkt alle zwölf Module auf GitHub und in Doxygen.
+- `make curiosity` setzt den Lernauftrag. `make doku` baut HTML und die sechs aktuellen PDFs. `make lernuebersicht` prüft das Lernblatt auf genau eine DIN-A4-Seite. Die Fahrfirmware bleibt in dieser Dokumentationsrunde unverändert.
 
 ### Fahrprofile und historische Beispiele am 30.12.2026
 

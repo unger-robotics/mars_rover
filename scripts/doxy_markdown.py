@@ -8,13 +8,18 @@ from urllib.parse import urlsplit
 
 
 def format_quantity(match: re.Match) -> str:
-    """Übertrage die im Praxisheft verwendeten siunitx-Einheiten in lesbaren Text."""
+    """Übertrage die in den Projektnotizen verwendeten siunitx-Einheiten in lesbaren Text."""
     values, unit = match.groups()
     symbols = {
         r"\centi\metre": "cm",
         r"\centi\metre\per\second": "cm/s",
+        r"\hour": "h",
+        r"\kilo\metre": "km",
         r"\micro\second": "µs",
+        r"\milli\metre": "mm",
         r"\milli\second": "ms",
+        r"\minute": "min",
+        r"\percent": "%",
         r"\second": "s",
         r"\volt": "V",
     }
@@ -30,12 +35,20 @@ def for_doxygen(source: Path) -> str:
         url = urlsplit(match.group(1))
         if url.scheme or url.netloc or not url.path:
             return match.group()
+        # Doxygen löst die expliziten Modulanker dokumentübergreifend auf.
+        if url.path.endswith(".md") and re.fullmatch(r"c\d{2}-[-\w]+", url.fragment):
+            return f"](#{url.fragment})"
         base = "." if url.path.endswith(".md") else "docs/doxygen/html"
         target = relpath(source.parent / url.path, base)
         return "](" + url._replace(path=target).geturl() + ")"
 
     text = source.read_text(encoding="utf-8")
     text = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    # Die erste Überschrift allein unterscheidet die Fassungen im HTML-Index nicht.
+    if source.stem.startswith("Anforderungsauftrag-"):
+        topic, version = source.stem.rsplit("-", 1)
+        name = "Lernweg Curiosity" if topic.endswith("-Curiosity") else "Firmware"
+        text = f"# {name} · Anforderungsauftrag {version}\n\n" + text
     anchors = set(re.findall(r"\]\(#([-\w]+)\)", text))
 
     def heading(match: re.Match) -> str:
@@ -48,6 +61,8 @@ def for_doxygen(source: Path) -> str:
         part = re.sub(r"^\\(?:newpage|renewcommand\{\\UrlFont\}.*|setstretch\{[\d.]+\}.*)$",
                       "", blocks[i], flags=re.M)
         part = re.sub(r"^#+ (.+)$", heading, part, flags=re.M)
+        part = re.sub(r"^> \[!question\] (.+)$", r"> **\1**", part, flags=re.M)
+        part = re.sub(r"^> \[!warning\] (.+)$", r"> **Warnung · \1**", part, flags=re.M)
         part = part.replace(r"o.\ J.", "o. J.")
         part = re.sub(r"\\qty(?:list)?\{([^}]+)\}\{([^}]+)\}", format_quantity, part)
         part = re.sub(r"\$\$(.*?)\$\$", r"\\f[\1\\f]", part, flags=re.S)

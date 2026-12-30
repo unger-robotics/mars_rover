@@ -8,7 +8,7 @@
 
 # --- 1. Projektinformationen ---
 PROJECT_NAME           = "Mars-Rover · GalaxyRVR"
-PROJECT_BRIEF          = "Fahrfirmware für Uno und XIAO ESP32S3, Versuche und Systementwurf"
+PROJECT_BRIEF          = "Lernweg Curiosity, Fahrfirmware für Uno und XIAO ESP32S3 und Versuche am GalaxyRVR"
 PROJECT_NUMBER         = "Planung V0.2"
 PROJECT_LOGO           =
 OUTPUT_DIRECTORY       = docs/doxygen/
@@ -38,10 +38,8 @@ ALIASES               += "unit=\par Unit:"
 # --- 3. Eingabe und Dateistruktur ---
 INPUT                  = ./include ./src ./test/host/rover_test.cpp ./README.md ./CONTRIBUTING.md
 INPUT                 += CHANGELOG.md examples/README.md messungen/README.md
-INPUT                 += docs/projekt/README.md docs/projekt/GalaxyRVR-Praxis.md
-INPUT                 += docs/README.md docs/projekt/Anforderungsauftrag-V0.1.md docs/projekt/Anforderungsauftrag-V0.2.md
-INPUT                 += docs/projekt/Benutzerinfo.md docs/projekt/Entwicklerinfo.md
-INPUT                 += docs/projekt/Lernübersicht_eine-seite-din-a4.md
+# Auch die Vorfassungen bleiben über die Verweise in den aktuellen Aufträgen erreichbar.
+INPUT                 += docs/README.md docs/projekt
 INPUT                 += docs/steam/Roadmap.md docs/steam/Kanban-Board.md docs/konventionen
 USE_MDFILE_AS_MAINPAGE = README.md
 # Markdown-Quellen mit YAML, Formeln und siunitx unverändert für den PDF-Satz behalten.

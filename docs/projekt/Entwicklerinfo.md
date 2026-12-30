@@ -1,7 +1,7 @@
 ---
 titel: "Mars-Rover · Entwicklerinfo"
-untertitel: "Vorhandene Fahrsteuerung, lokale Prüfungen und Planung V0.2"
-tags: [C++, PlatformIO, Tests, Dokumentation]
+untertitel: "Fahrsteuerung, Lernweg Curiosity und lokale Prüfungen"
+tags: [C++, PlatformIO, Curiosity, Tests, Dokumentation]
 ---
 
 # Welcher Stand ist lauffähig?
@@ -10,7 +10,7 @@ tags: [C++, PlatformIO, Tests, Dokumentation]
 
 \setstretch{1.15}\renewcommand{\arraystretch}{1.16}\setlength{\parskip}{4pt}
 
-**Dokumentstand 1.0.** Softwarebasis ist `a1e5ea2` auf `main`. [V0.2](Anforderungsauftrag-V0.2.md) bezeichnet den Entwurf. Die neue Kameraanbindung, das Dashboard und die Fahrmodi M1 bis M4 stehen noch aus.
+**Dokumentstand 1.1.** Softwarebasis ist `a1e5ea2` auf `main`. Der [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md) plant Kameraanbindung, Dashboard und Fahrmodi M1 bis M4. Der Lernweg Curiosity hat einen eigenen Auftrag V0.2.
 
 > [!warning] Unterschied beim Neustart
 >
@@ -18,7 +18,7 @@ tags: [C++, PlatformIO, Tests, Dokumentation]
 
 **Schnellprüfung.** Im Ordner mit `platformio.ini` den Zustand mit `git status --short --branch` prüfen und `make test` starten.
 
-**Erwartung für den dokumentierten Stand** (Codex 2026, MR-02)
+**Erwartung für den dokumentierten Stand** (Codex 2026b, MR-02)
 
 | Ziel | Testläufe | Abdeckung |
 |:-----------------------|-----------:|:---------------------------------|
@@ -52,9 +52,30 @@ tags: [C++, PlatformIO, Tests, Dokumentation]
 
 \newpage
 
+# Wie prüfe ich den Lernweg Curiosity?
+
+**[Curiosity – Vom Mars zur mobilen Robotik V0.2](Anforderungsauftrag-Curiosity-V0.2.md)** enthält zwölf Modulbeschreibungen mit je drei Prüffällen. Die 36 Fälle beschreiben die fachliche Abnahme künftiger Lernhefte. Alle sind offen. Die zehn MR-Versuche am GalaxyRVR sind optional (Codex 2026a, Lernkontrolle).
+
+**Beispiel C05 · Sensorik und Trägheitsmessung** (Codex 2026a, C05)
+
+| Kennung | Was muss nachvollziehbar sein? |
+|:------------------|:----------------------------------------------------|
+| C05-E · Lernziele | Die Sensoren unterscheiden und erklären, wie Bewegung die Neigungsschätzung beeinflusst. Wie fällt eine veränderte Nulllage auf? |
+| C05-F · Ergebnis | Achsen mit Vorzeichen skizzieren. Winkel und Sensorsignal über der Zeit mit unabhängiger Referenz und Unsicherheit darstellen. |
+| C05-T.02 · Prüfung | Bei festem Winkel eine kurze Längsbeschleunigung vorgeben. Die Zeitabschnitte vor, während und nach dem Impuls vergleichen. |
+| C05-A.02 · Kriterium | Die Störung ist zeitlich markiert. Die Auswertung erklärt, weshalb eine einzelne Achse Bewegung und Neigung nicht eindeutig trennt. |
+
+**Schnittstelle zum Firmware-Auftrag.** C08-T.02 greift MR-08 aus AP3 auf. Für die Bildserie sollen mindestens 95 % der Bilder höchstens \qty{250}{\milli\second} alt sein. Das letzte bestätigte Bild ist einzeln zu prüfen. Ab \qty{400}{\milli\second} oder bei ungewissem Höchstalter bleibt die Erneuerung der Fahrfreigabe gesperrt. Diese Ziele gelten nur für das lokale Dashboard (Unger 2026b, A-02 und Zeitgrenzen).
+
+**Daten und Belege.** Missionsdaten, veröffentlichte Befunde, Modellwerte und eigene Messungen getrennt führen. In C11 gehören Instrument, Teilprobe und Skala zum Befund. In C12 muss auch nach dem Sensorausfall erkennbar bleiben, welche Aussage noch belegt ist. Vor der Abnahme je Fall Kennung, Eingabe, Soll, Ist, Beleg, Datum und Urteil erfassen.
+
+**Pilotprüfung.** Nach gesonderter Freigabe mit C05 und C11 Zeitbedarf, Seitenumfang, nötige Hilfen und Fehlinterpretationen prüfen. Der Kern bleibt von Hand lösbar. Python mit Jupyter sowie C und C++ sind optionale Vertiefungen.
+
+\newpage
+
 # Welche Werkzeuge brauche ich?
 
-**Lokaler Vergleichsstand vom 30.12.2026** (Codex 2026, Unger 2026b). Die Versionsangaben beschreiben die verwendete Umgebung. Für die Rechnertests genügen GNU Make und ein C++-Compiler für C++17 und C++20.
+**Lokaler Vergleichsstand vom 30.12.2026** (Codex 2026b, Unger 2026b). Die Versionsangaben beschreiben die verwendete Umgebung. Für die Rechnertests genügen GNU Make und ein C++-Compiler für C++17 und C++20.
 
 | Bereich | Geprüfte Umgebung |
 |:------------------|:----------------------------------------------------|
@@ -88,10 +109,11 @@ Die [vier Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Stand
 | `make leitfaeden` | Vier Dateien gegen die Git-Objekte der Vorlage prüfen. |
 | `make konventionen` | Zusätzlich Namen und Schnittstellenkommentare der Fahrfirmware prüfen. Für die AVR-Header ggf. `pio pkg install -e uno` verwenden. |
 | `make html` | Doxygen mit Projektseiten erzeugen. Startseite ist `docs/doxygen/html/index.html`. |
-| `make auftrag` und `make pdf` | Jeweils V0.2 oder das Praxisheft mit dem festgelegten Vorlagenstand setzen. |
+| `make curiosity` | Lernweg Curiosity V0.2 setzen und prüfen. |
+| `make auftrag` und `make pdf` | Firmware-Auftrag V0.2 bzw. Praxisheft setzen. |
 | `make benutzerinfo` und `make entwicklerinfo` | Handreichungen getrennt bauen. |
 | `make lernuebersicht` | Lernblatt setzen und genau eine Seite im Format DIN A4 prüfen. |
-| `make doku` | HTML, aktuellen Auftrag, Praxisheft, beide Handreichungen und Lernübersicht zusammen erzeugen. |
+| `make doku` | HTML und die sechs aktuellen PDFs erzeugen. |
 
 **Bei fehlenden Werkzeugen.** Den Pfad zu clang-tidy bei Bedarf über `CLANG_TIDY` angeben. Die Protokolle stehen unter `.pio/konventionen/`.
 
@@ -99,8 +121,10 @@ Die [vier Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Stand
 
 # Quellen
 
-Codex (2026). [Prüfprotokoll](README.md), MR-02, Konventionen und Bauproben. GPT-6, OpenAI, 30.12.2026.
+Codex (2026a). *Curiosity – Vom Mars zur mobilen Robotik.* Anforderungsauftrag V0.2, C05, C08, C11, C12 und Lernkontrolle. GPT-6, OpenAI, 30.12.2026.
+
+Codex (2026b). [Prüfprotokoll](README.md), MR-02, Konventionen und Bauproben. GPT-6, OpenAI, 30.12.2026.
 
 Unger, J. (2026a). [Projektquellen](../../README.md), [Buildprofile](../../platformio.ini) und [Beispiele](../../examples/README.md). Git-Stand `a1e5ea2`.
 
-Unger, J. (2026b). Mars-Rover, Entwicklungsumgebung auf dem Mac und [Planung V0.2](Anforderungsauftrag-V0.2.md). Stand 30.12.2026.
+Unger, J. (2026b). Mars-Rover, Entwicklungsumgebung auf dem Mac und Firmware-Auftrag V0.2. Stand 30.12.2026.

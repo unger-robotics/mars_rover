@@ -10,7 +10,9 @@ kanban.board: "Mars Rover"
 
 **Heute verfügbar.** Die Fahrfirmware für Uno und den alternativen XIAO-Aufbau regelt die Geradeausfahrt, schätzt den Weg und überwacht eine 180°-Wende. Die 95 lokalen Testläufe prüfen die Software am Rechner. Der Fahrzeugtest steht aus.
 
-**Geplant im [Anforderungsauftrag V0.2](docs/projekt/Anforderungsauftrag-V0.2.md).** Ein eigenes Safari-Dashboard soll auf iPhone, iPad und Mac ein Livebild zeigen. Über das Dashboard soll der Fahrer selbst steuern, Hindernisse umfahren lassen oder ein Ziel zum Folgen auswählen. V0.2 beschreibt elf Arbeitspakete und 20 Abnahmekriterien. Alle sind offen. [V0.1](docs/projekt/Anforderungsauftrag-V0.1.md) bleibt zum Vergleich erhalten.
+**[Lernweg Curiosity V0.2](docs/projekt/Anforderungsauftrag-Curiosity-V0.2.md).** Wie kann ein Rover trotz Verschleiß weiterforschen? Der Entwurf verbindet mobile Robotik und Naturwissenschaften in zwölf Modulen. Für das geplante Selbststudium genügen Papier und Taschenrechner. Die Lernhefte stehen noch aus.
+
+**[Firmware und Dashboard V0.2](docs/projekt/Anforderungsauftrag-V0.2.md).** Ein eigenes Safari-Dashboard soll auf iPhone, iPad und Mac ein Livebild zeigen. Über das Dashboard soll der Fahrer selbst steuern, Hindernisse umfahren lassen oder ein Ziel zum Folgen auswählen. Der Firmware-Auftrag enthält elf Arbeitspakete und 20 offene Abnahmekriterien. [V0.1](docs/projekt/Anforderungsauftrag-V0.1.md) bleibt zum Vergleich erhalten.
 
 **Jetzt ausprobieren.** [MR-01 · Karton und Stoff vergleichen](docs/projekt/GalaxyRVR-Praxis.md) prüft im Stand, wie Abstand und Zielmaterial die Erkennung durch Ultraschall und Infrarot beeinflussen. [Messvorlage](messungen/README.md) · [Prüfprotokoll](docs/projekt/README.md) · [Roadmap](docs/steam/Roadmap.md)
 
@@ -49,7 +51,18 @@ make fehlerfaelle
 | [Elf Einzelprogramme](examples/README.md) | Sechs Board- und Sensorbeispiele, vier Fahrversuche und eine Gesamtdiagnose. Alle lassen sich getrennt bauen. |
 | [Eigenes Dashboard](docs/projekt/Anforderungsauftrag-V0.2.md) | Geplant mit Livebild, Handfahrt, Assistenz, Ausweichen und Objektfolge. Die [Bedienbeispiele von SunFounder](https://docs.sunfounder.com/projects/galaxy-rvr/de/latest/quick_start/quick_start_robopilot.html) dienten als Anregung. |
 
-## Wie ist die Weiterentwicklung aufgeteilt?
+## Curiosity – Vom Mars zur mobilen Robotik
+
+| Abschnitt im Lernweg | Leitfrage |
+|:---|:---|
+| I · C01–C03 · Fortbewegung auf dem Mars | Wie wirken Gelände, Schwerkraft und Antrieb am Rad zusammen? |
+| II · C04–C06 · Energie und Wahrnehmung | Wann täuscht eine Beschleunigung eine andere Neigung vor? |
+| III · C07–C09 · Intelligentes Handeln | Kann der Rover mit dem letzten Bild noch über die Weiterfahrt entscheiden? |
+| IV · C10–C12 · Forschen und Überleben | Welche Frage zur Gesteinsschicht lässt sich noch klären, wenn eine Bohrung ausfällt? |
+
+**Zum Einlesen** eignen sich die geplanten Pilotmodule [C05 zur Trägheitsmessung](docs/projekt/Anforderungsauftrag-Curiosity-V0.2.md#c05-sensorik-und-trägheitsmessung) und [C11 zur Probe „John Klein“](docs/projekt/Anforderungsauftrag-Curiosity-V0.2.md#c11-wissenschaftliche-instrumente). In [C12](docs/projekt/Anforderungsauftrag-Curiosity-V0.2.md#c12-langzeitbetrieb-und-verschleiß) geht es um die Wahl zwischen einer Aufnahme im Stand und der Fahrt zu einer neuen Bohrstelle. Was ändert sich, wenn ein Sensor ausfällt?
+
+## Wie ist die Firmware-Entwicklung aufgeteilt?
 
 | Etappe | Prüffähiges Ziel im Entwurf |
 |:---|:---|
@@ -59,7 +72,7 @@ make fehlerfaelle
 | AP7 und AP8 | Bei belegtem Freiraum ausweichen oder einem markierten Ziel folgen. Bei Zielverlust und unklarem Weg stoppen. |
 | AP9 und AP10 | Visuelle Zielauswahl ausbauen und die Kernfunktionen gemeinsam prüfen. Die KI-Untersuchung bleibt optional. |
 
-Die Versuche MR-01 bis MR-10 verbinden die [Lernübersicht](docs/projekt/Lernübersicht_eine-seite-din-a4.md) mit der [Roadmap](docs/steam/Roadmap.md). V0.2 ist ein Entwurf ohne Umsetzungs- oder Fahrfreigabe.
+MR-01 bis MR-10 sind optionale Versuche am GalaxyRVR. Die [Lernübersicht](docs/projekt/Lernübersicht_eine-seite-din-a4.md) ordnet sie den Lernmodulen zu. Die [Roadmap](docs/steam/Roadmap.md) nennt die Voraussetzungen am Fahrzeug. Für beide Entwürfe stehen Umsetzung und Abnahme aus.
 
 ## Fahrprogramm
 
@@ -133,7 +146,7 @@ Die Motorseiten stehen im Shield-Text umgekehrt zur Fahrlektion und zu `Pins.h`.
 
 `make konventionen` vergleicht die vier Leitfäden mit der Vorlage und prüft die Firmware mit clang-tidy und Doxygen. Am 30.12.2026 ergab der Lauf **0 Namenshinweise und 0 Doxygen-Warnungen**. Die Prüfregeln blieben unverändert. `make leitfaeden` führt nur den Vorlagenvergleich aus.
 
-`make doku` erzeugt die HTML-Dokumentation und fünf PDFs mit der Projektvorlage `schreiben_md_pdf`. Mit `make auftrag`, `make pdf`, `make benutzerinfo`, `make entwicklerinfo` und `make lernuebersicht` lassen sich V0.2, Praxisheft und die drei Handreichungen getrennt bauen. Das Lernblatt wird auf genau eine DIN-A4-Seite im Hochformat geprüft. Die Voraussetzungen stehen in der [Entwicklerinfo](docs/projekt/Entwicklerinfo.md).
+`make doku` erzeugt die HTML-Dokumentation und sechs PDFs mit der Projektvorlage `schreiben_md_pdf`. `make curiosity` baut den Lernweg V0.2 und `make auftrag` den Firmware-Auftrag V0.2. `make lernuebersicht` prüft das Lernblatt auf genau eine DIN-A4-Seite im Hochformat. Die [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) nennt alle Einzelziele und Voraussetzungen.
 
 `make html` erzeugt mit Doxygen die Startseite `docs/doxygen/html/index.html` und ergänzt fehlende Sprungziele im Buchstabenindex. Unter „Requirements“ stehen die Verweise von F1 bis F4 auf Fahrprogramm und Tests. Die generierten PDF- und HTML-Dateien bleiben lokal.
 
