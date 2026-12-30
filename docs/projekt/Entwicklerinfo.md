@@ -1,0 +1,106 @@
+---
+titel: "Mars-Rover · Entwicklerinfo"
+untertitel: "Vorhandene Fahrsteuerung, lokale Prüfungen und Planung V0.2"
+tags: [C++, PlatformIO, Tests, Dokumentation]
+---
+
+# Welcher Stand ist lauffähig?
+
+**KI:** GPT-6 (Codex) · **Version:** 2026-12-30
+
+\setstretch{1.15}\renewcommand{\arraystretch}{1.16}\setlength{\parskip}{4pt}
+
+**Dokumentstand 1.0.** Softwarebasis ist `a1e5ea2` auf `main`. [V0.2](Anforderungsauftrag-V0.2.md) bezeichnet den Entwurf. Die neue Kameraanbindung, das Dashboard und die Fahrmodi M1 bis M4 stehen noch aus.
+
+> [!warning] Unterschied beim Neustart
+>
+> Der Bestand kann nach Reset selbst anfahren. Im geplanten AP1 bleibt der Antrieb nach dem Start gesperrt. Die folgende Prüfung läuft auf dem Entwicklungsrechner ohne Fahrzeug.
+
+**Schnellprüfung.** Im Ordner mit `platformio.ini` den Zustand mit `git status --short --branch` prüfen und `make test` starten.
+
+**Erwartung für den dokumentierten Stand** (Codex 2026, MR-02)
+
+| Ziel | Testläufe | Abdeckung |
+|:-----------------------|-----------:|:---------------------------------|
+| `make test-uno` | 29 | Uno-Modell, Fahrlogik, Fehler und Ausgaben |
+| `make test-xiao` | 31 | XIAO-Modell einschließlich LEDC-Fehlern |
+| `make test-beispiele` | 35 | Fünf historische Programme mit Motorbefehlen |
+
+`make fehlerfaelle` wiederholt F1 bis F3 am Uno-Modell. Die 95 Läufe zählen diese Wiederholungen nicht mit. Die simulierte Zeit liefert keine reale Stoppzeit.
+
+\newpage
+
+# Wie greifen die Module ineinander?
+
+**Vorhandener Datenfluss** (Unger 2026a, Arbeitsstand `a1e5ea2`)
+
+| Ort | Verantwortung und Grenze |
+|:------------------------|:--------------------------------------------|
+| `include/Pins.h` und `include/Config.h` | Boardabhängige Anschlüsse, Stellwerte und Grenzen. Motorseiten und Pegel am jeweiligen Aufbau prüfen. |
+| `src/hal/Sensor.cpp` | IMU-Paket, Echozeit und Akkuspannung prüfen. Bei ungültigem Echo den Abstand verwerfen. Ein IR-Schaltwert liefert keine Entfernung. |
+| `src/logic/` | Gierrate korrigieren, Fahrbefehle aufteilen und Weg aus Spannung und Zeit schätzen. Schlupf bleibt ungemessen. |
+| `src/main.cpp` | Fehler verriegeln, vor der Fahrt und innerhalb der Wende Sensoren prüfen. Blockierende Phasen sind bei AP1 zu berücksichtigen. |
+| `src/hal/Motor.cpp` und `Actuator.cpp` | Motoren, Kameraservo und auf dem Uno Licht ansteuern. Der Uno kann eine tatsächliche Motorblockade über SoftPWM nicht feststellen. |
+| `test/host/` | Zeit, I²C, Pins und Treiberaufrufe simulieren. Auch einen kurzen unzulässigen Impuls erkennen. |
+| `examples/` | Elf Einzelprogramme mit eigenen Einstiegspunkten. Die vier Fahrversuche und die Gesamtdiagnose können Motoren starten. |
+
+**Ein Fehlerfall zum Nachvollziehen.** Bei F3 folgt im Test auf ein gültiges Echo ein zu kurzer Puls. Vom [Sensortreiber](../../src/hal/Sensor.cpp) führt der Status über `check_sensors` zu `latch_fault` in der [Hauptschleife](../../src/main.cpp). Der [Rechnertest](../../test/host/rover_test.cpp) erwartet zwei Motorbefehle mit Wert null und die Sperre nach Rückkehr gültiger Daten.
+
+**Abgrenzung zur Planung.** Die heutigen Fehlercodes F1 bis F4 und die geplanten Funktionen F-01 bis F-20 sind getrennte Kennungen. Beispiel F-07 betrifft künftig die Verbindungsfrist. Der Nachweis benötigt T-07 und A-07 am Kommunikationsaufbau. Einer der 95 bisherigen Testläufe kann diese Abnahme nicht ersetzen.
+
+**Schnittstelle zum geplanten Dashboard.** Livebilder laufen zwischen Kamera und Browser. Die serielle Verbindung zum Uno trägt nur Befehl und Status. Die Entscheidung über die Motorfreigabe bleibt lokal. Die tatsächliche Schnittstelle und die Zeitgrenzen sind im Entwurf noch prüfpflichtig.
+
+\newpage
+
+# Welche Werkzeuge brauche ich?
+
+**Lokaler Vergleichsstand vom 30.12.2026** (Codex 2026, Unger 2026b). Die Versionsangaben beschreiben die verwendete Umgebung. Für die Rechnertests genügen GNU Make und ein C++-Compiler für C++17 und C++20.
+
+| Bereich | Geprüfte Umgebung |
+|:------------------|:----------------------------------------------------|
+| Mac | macOS 27.3.1, arm64, Apple Clang 21.0.0, GNU Make 3.81, Python 3.9.6, Git 2.54.0 |
+| Firmware | PlatformIO Core 6.2.0, Atmel AVR 5.3.0, Espressif 32 9.0.0 |
+| Uno | GNU++17, Arduino-AVR 5.4.0, SoftPWM 1.0.1, Servo 1.3.0. Erfolgreicher Build mit temporärem AVR-G++ 15.1.0. |
+| XIAO ESP32S3 | GNU++20, Arduino-ESP32 4.0.0, Xtensa GCC 15.2.0, LEDC und Wire. Separater Aufbau, keine ESP32-CAM. |
+| Prüfung und HTML | clang-tidy 23.1.8, Doxygen 1.18.0, Graphviz 16.1.2 und LaTeX für Formeln |
+| PDF | Pandoc 3.15, XeLaTeX aus TeX Live 2026, qpdf 12.4.4 und pdfinfo 26.12.0 |
+
+**Firmware bauen, ohne sie zu übertragen**
+
+```bash
+make uno
+make xiao
+make beispiele
+```
+
+Der installierte AVR-G++ 7.3.0 für x86_64 ließ sich auf diesem ARM-Mac nicht starten. Für Uno und Beispiele bei Bedarf `AVR_BIN` auf den Ordner mit einem kompatiblen `avr-g++` setzen. Bezug, SHA-256 und Aufruf stehen im [Prüfprotokoll](README.md) unter „Bauproben ohne Upload“. Die beiden XIAO-Profile benötigen diesen Austausch nicht.
+
+**Bei abweichenden Ergebnissen.** Das betroffene Ziel einzeln wiederholen. Board, ersten Fehler, Compiler, Abhängigkeiten und lokale Änderungen festhalten. Erst nach Klärung die anderen Ziele vergleichen. Die vier Profile stehen unter `.pio/build/`, die elf Beispiele unter `.pio/examples/build/`.
+
+\newpage
+
+# Wie prüfe ich eine Änderung?
+
+Die [vier Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md) liegen als Kopien aus `schreiben_md_pdf` vor. Die Vergleichsbasis ist der im `Makefile` festgelegte Git-Stand `46c5580`. Der lokale Vorlagenklon liegt standardmäßig unter `../../../latex/schreiben_md_pdf_github` relativ zur Projektwurzel. Alternativ `VORLAGE` beim Make-Aufruf auf den Klon setzen.
+
+| Ziel | Umfang |
+|:---------------------------|:-------------------------------------------|
+| `make leitfaeden` | Vier Dateien gegen die Git-Objekte der Vorlage prüfen. |
+| `make konventionen` | Zusätzlich Namen und Schnittstellenkommentare der Fahrfirmware prüfen. Für die AVR-Header ggf. `pio pkg install -e uno` verwenden. |
+| `make html` | Doxygen mit Projektseiten erzeugen. Startseite ist `docs/doxygen/html/index.html`. |
+| `make auftrag` und `make pdf` | Jeweils V0.2 oder das Praxisheft mit dem festgelegten Vorlagenstand setzen. |
+| `make benutzerinfo` und `make entwicklerinfo` | Handreichungen getrennt bauen. |
+| `make lernuebersicht` | Lernblatt setzen und genau eine Seite im Format DIN A4 prüfen. |
+| `make doku` | HTML, aktuellen Auftrag, Praxisheft, beide Handreichungen und Lernübersicht zusammen erzeugen. |
+
+**Bei fehlenden Werkzeugen.** Den Pfad zu clang-tidy bei Bedarf über `CLANG_TIDY` angeben. Die Protokolle stehen unter `.pio/konventionen/`.
+
+**Vor einer Veröffentlichung.** Umfang in `git diff --cached --stat` prüfen und `git diff --cached --check` auswerten. Nur Quelltexte, Markdown, Vorlagen und deklarierte Projektdaten übernehmen. Erzeugte PDFs, Doxygen-Ausgabe und persönliche Messreihen bleiben lokal.
+
+# Quellen
+
+Codex (2026). [Prüfprotokoll](README.md), MR-02, Konventionen und Bauproben. GPT-6, OpenAI, 30.12.2026.
+
+Unger, J. (2026a). [Projektquellen](../../README.md), [Buildprofile](../../platformio.ini) und [Beispiele](../../examples/README.md). Git-Stand `a1e5ea2`.
+
+Unger, J. (2026b). Mars-Rover, Entwicklungsumgebung auf dem Mac und [Planung V0.2](Anforderungsauftrag-V0.2.md). Stand 30.12.2026.

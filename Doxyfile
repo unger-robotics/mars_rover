@@ -7,9 +7,9 @@
 # ---------------------------------------------------------------------------
 
 # --- 1. Projektinformationen ---
-PROJECT_NAME           = "GalaxyRVR Profi Firmware"
-PROJECT_BRIEF          = "Embedded C++ Firmware für den Dual-Plattform Roboter (ESP32S3/AVR)"
-PROJECT_NUMBER         = 1.1.0
+PROJECT_NAME           = "Mars-Rover · GalaxyRVR"
+PROJECT_BRIEF          = "Fahrfirmware für Uno und XIAO ESP32S3, Versuche und Systementwurf"
+PROJECT_NUMBER         = "Planung V0.2"
 PROJECT_LOGO           =
 OUTPUT_DIRECTORY       = docs/doxygen/
 CREATE_SUBDIRS         = YES
@@ -39,7 +39,9 @@ ALIASES               += "unit=\par Unit:"
 INPUT                  = ./include ./src ./test/host/rover_test.cpp ./README.md ./CONTRIBUTING.md
 INPUT                 += CHANGELOG.md examples/README.md messungen/README.md
 INPUT                 += docs/projekt/README.md docs/projekt/GalaxyRVR-Praxis.md
-INPUT                 += docs/projekt/Anforderungsauftrag-V0.1.md
+INPUT                 += docs/README.md docs/projekt/Anforderungsauftrag-V0.1.md docs/projekt/Anforderungsauftrag-V0.2.md
+INPUT                 += docs/projekt/Benutzerinfo.md docs/projekt/Entwicklerinfo.md
+INPUT                 += docs/projekt/Lernübersicht_eine-seite-din-a4.md
 INPUT                 += docs/steam/Roadmap.md docs/steam/Kanban-Board.md docs/konventionen
 USE_MDFILE_AS_MAINPAGE = README.md
 # Markdown-Quellen mit YAML, Formeln und siunitx unverändert für den PDF-Satz behalten.

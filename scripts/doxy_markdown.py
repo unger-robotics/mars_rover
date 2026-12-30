@@ -15,6 +15,7 @@ def format_quantity(match: re.Match) -> str:
         r"\centi\metre\per\second": "cm/s",
         r"\micro\second": "µs",
         r"\milli\second": "ms",
+        r"\second": "s",
         r"\volt": "V",
     }
     if unit not in symbols:
@@ -25,18 +26,29 @@ def format_quantity(match: re.Match) -> str:
 def for_doxygen(source: Path) -> str:
     """Erhalte Markdown-Links und Codebeispiele beim Wechsel vom PDF- zum HTML-Satz."""
     def local_link(match: re.Match) -> str:
-        # Doxygen löst .md selbst auf und ergänzt die Unterordner seiner HTML-Seiten.
+        # Bei mehreren README.md im Baum muss Doxygen den Pfad ab Projektwurzel kennen.
         url = urlsplit(match.group(1))
-        if url.scheme or url.netloc or not url.path or url.path.endswith(".md"):
+        if url.scheme or url.netloc or not url.path:
             return match.group()
-        target = relpath(source.parent / url.path, "docs/doxygen/html")
+        base = "." if url.path.endswith(".md") else "docs/doxygen/html"
+        target = relpath(source.parent / url.path, base)
         return "](" + url._replace(path=target).geturl() + ")"
 
     text = source.read_text(encoding="utf-8")
     text = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    anchors = set(re.findall(r"\]\(#([-\w]+)\)", text))
+
+    def heading(match: re.Match) -> str:
+        # Nur verlinkte Überschriften erhalten explizite, lesbare Sprungziele.
+        slug = re.sub(r"[^\w -]", "", match[1].lower()).replace(" ", "-")
+        return match[0] + (" {#" + slug + "}" if slug in anchors else "")
+
     blocks = re.split(r"(^```.*?^```[ \t]*$)", text, flags=re.M | re.S)
     for i in range(0, len(blocks), 2):
-        part = re.sub(r"^\\(?:newpage|renewcommand\{\\UrlFont\}.*)$", "", blocks[i], flags=re.M)
+        part = re.sub(r"^\\(?:newpage|renewcommand\{\\UrlFont\}.*|setstretch\{[\d.]+\}.*)$",
+                      "", blocks[i], flags=re.M)
+        part = re.sub(r"^#+ (.+)$", heading, part, flags=re.M)
+        part = part.replace(r"o.\ J.", "o. J.")
         part = re.sub(r"\\qty(?:list)?\{([^}]+)\}\{([^}]+)\}", format_quantity, part)
         part = re.sub(r"\$\$(.*?)\$\$", r"\\f[\1\\f]", part, flags=re.S)
         part = re.sub(r"\$([^$\n]+)\$", r"\\f$\1\\f$", part)

@@ -9,20 +9,26 @@ phase: "2.0"
 
 **Prüfstand 30.12.2026** · Die abgeschlossenen Karten beschreiben den damaligen Entwicklungsstand. Aktuelle offene Punkte stehen im [Prüfprotokoll](../projekt/README.md).
 
-## TODO (Phase 2: Interaktion)
+## Aktuelle Iteration
+
+- [x] [V0.1](../projekt/Anforderungsauftrag-V0.1.md) kritisch geprüft und zwölf Empfehlungen in [V0.2](../projekt/Anforderungsauftrag-V0.2.md) übernommen.
+- [x] [Benutzerinfo](../projekt/Benutzerinfo.md), [Entwicklerinfo](../projekt/Entwicklerinfo.md) und [Lernübersicht](../projekt/Lernübersicht_eine-seite-din-a4.md) erstellt.
+- [ ] Entwurf abstimmen. Die [elf Pakete](Roadmap.md) und ihre Fahrzeugnachweise bleiben offen.
+
+## Vorgemerkte Prüfungen am Aufbau
 
 - [ ] MR-01 mit der [Messvorlage](../../messungen/README.md) im Stand durchführen.
-- [ ] F1 bis F3 am gesicherten Aufbau prüfen, Reaktionszeiten und Wiederanlauf nach Reset protokollieren.
+- [ ] F1 bis F4 soweit am jeweiligen Board beobachtbar prüfen, Reaktionszeiten und Wiederanlauf nach Reset protokollieren.
 - [ ] Motorseiten, Drehsinn und Auslauf am gesicherten Aufbau prüfen.
-- [ ] [Anforderungsauftrag V0.1](../projekt/Anforderungsauftrag-V0.1.md) prüfen und den Aufbau für eigenes Dashboard und Livebild festlegen.
+- [ ] Kameramodul, Platz für eigene Firmware, serielle Verbindung und unabhängige Abschaltung klären.
+
+## Frühere Ideen aus Phase 2
 
 - [ ] **Konzept:** Zustandsautomat (FSM) für "Wall Follower" entwerfen
 - [ ] **Logic:** "Bang-Bang"-Regler für Wandverfolgung implementieren
 - [ ] **Safety:** Absturz-Sicherung (Cliff Detection) priorisieren
 
-## DOING
-
-- [ ] **HAL:** IR-Sensoren kalibrieren (Potentiometer auf 10-15cm einstellen)
+- [ ] IR-Schaltschwelle am tatsächlichen Aufbau untersuchen.
 
 ## Lokal geprüft am 30.12.2026
 

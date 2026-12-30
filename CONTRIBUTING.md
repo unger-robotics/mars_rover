@@ -117,6 +117,8 @@ Nutzen Sie diese Tags, um Kontext zu schaffen:
 
 ## 3\. Workflow & Git
 
+Der [Anforderungsauftrag V0.2](docs/projekt/Anforderungsauftrag-V0.2.md) ist eine Planungsfassung. Für eine Dokumentationsänderung die betroffenen [Handreichungen](docs/README.md) und die Verweise auf ältere Fassungen prüfen. `make doku` erzeugt die aktuelle Dokumentation einschließlich der einseitigen Lernübersicht. Die [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) beschreibt die Voraussetzungen.
+
 ### 3.1 Commit-Messages
 
 Wir folgen der **Conventional-Commits**-Konvention, um die Git-Historie automatisch auswertbar und lesbar zu halten:

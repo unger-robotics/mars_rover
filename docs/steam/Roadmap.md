@@ -11,7 +11,27 @@ phase: "2.0"
 
 Die frühere Phase 1 hat Regelung, Koppelnavigation und eine überwachte Wende hervorgebracht. Die IR-Diagnose am Uno ist implementiert. Die Schaltschwellen müssen am Fahrzeug geprüft werden. Das [Prüfprotokoll](../projekt/README.md) trennt Softwarebefund und Erprobung am Fahrzeug.
 
-**Ziel der eigenen Firmware.** Der [Anforderungsauftrag V0.1](../projekt/Anforderungsauftrag-V0.1.md) beschreibt ein Dashboard auf iPhone, iPad und Mac. Livebild, Handfahrt, Ausweichen und Objektfolge sind geplant. Die folgende Tabelle sammelt Versuche und weiterführende Ideen.
+## Planungsstand V0.2
+
+Der [Anforderungsauftrag V0.2](../projekt/Anforderungsauftrag-V0.2.md) ordnet die Weiterentwicklung elf Arbeitspaketen zu. AP0 bis AP10 sind offen. Die bisherige Phasennummerierung gehört zur Projekthistorie. Für die Versuchsfragen gibt es eine [Lernübersicht auf einer Seite](../projekt/Lernübersicht_eine-seite-din-a4.md).
+
+| Paket | Voraussetzung | Eigenes Ergebnis | Passende Versuche |
+|:---|:---|:---|:---|
+| AP0 · Aufbau | Bestand | Komponenten, Abschaltweg und Messlücken | MR-01 |
+| AP1 · Fahrzeugbasis | AP0 | Gesperrter Neustart und lokaler Stopp | MR-02 |
+| AP2 · Kommunikation | AP1 | Kopplung, Steuerrecht und Telemetrie in zwei lokalen Netzen | T-01, T-07, T-14 |
+| AP3 · Dashboard | AP2 | Livebild auf iPhone, iPad und Mac bei gesperrtem Antrieb | MR-08 |
+| AP4 · Handfahrt | AP3 | Steuerung mit Abstandsschutz und gemessenem Auslauf | MR-03 bis MR-06 |
+| AP5 · Fahrassistenz | AP4 | Abstand begrenzt die zulässige Fahrstufe | T-15 |
+| AP6 · Messlabor | AP4 | CSV-Export und reproduzierbare Auswertung | T-16, MR-07 bei verfügbarer Strommessung |
+| AP7 · Ausweichen | AP5 | Freiraum prüfen, bei unklarem Weg stoppen | MR-09 |
+| AP8 · Objektfolge | AP5 | Markiertes Ziel verfolgen, bei Verlust stoppen | MR-10 |
+| AP9 · Bildverarbeitung | AP8 | Unmarkiertes Ziel auswählen, optional KI untersuchen | T-18 und optional T-19 |
+| AP10 · Gesamtsystem | AP6, AP7, AP8 | Kernfunktionen gemeinsam prüfen | T-20 |
+
+## Frühere Versuchs- und Ausbauideen
+
+Die folgende Sammlung dokumentiert fachliche Ideen. Reihenfolge und Abnahme der aktuellen Planung stehen im Anforderungsauftrag.
 
 | Priorität | Arbeitsschritt [KI-Ergänzung] | Prüfergebnis |
 |:---|:---|:---|

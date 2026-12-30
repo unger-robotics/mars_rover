@@ -6,9 +6,11 @@ kanban.board: "Mars Rover"
 
 # GalaxyRVR · Mars-Rover mit Arduino Uno
 
-**[Anforderungsauftrag V0.1 · Eigene Firmware und Dashboard](docs/projekt/Anforderungsauftrag-V0.1.md)**
+**[Dokumentation](docs/README.md) · [Benutzerinfo](docs/projekt/Benutzerinfo.md) · [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) · [Lernübersicht auf einer DIN-A4-Seite](docs/projekt/Lernübersicht_eine-seite-din-a4.md)**
 
-Auf iPhone, iPad und Mac soll ein gemeinsames Dashboard das Livebild zeigen. Der Fahrer soll den Rover selbst steuern, Hindernissen ausweichen lassen oder ein Objekt zum Folgen auswählen können. Diese Funktionen sind geplant. Der erste Schritt ist ein aktuelles Kamerabild mit Fahrzeugstatus bei gesperrtem Antrieb.
+**Heute verfügbar.** Die Fahrfirmware für Uno und den alternativen XIAO-Aufbau regelt die Geradeausfahrt, schätzt den Weg und überwacht eine 180°-Wende. Die 95 lokalen Testläufe prüfen die Software am Rechner. Der Fahrzeugtest steht aus.
+
+**Geplant im [Anforderungsauftrag V0.2](docs/projekt/Anforderungsauftrag-V0.2.md).** Ein eigenes Safari-Dashboard soll auf iPhone, iPad und Mac ein Livebild zeigen. Über das Dashboard soll der Fahrer selbst steuern, Hindernisse umfahren lassen oder ein Ziel zum Folgen auswählen. V0.2 beschreibt elf Arbeitspakete und 20 Abnahmekriterien. Alle sind offen. [V0.1](docs/projekt/Anforderungsauftrag-V0.1.md) bleibt zum Vergleich erhalten.
 
 **Jetzt ausprobieren.** [MR-01 · Karton und Stoff vergleichen](docs/projekt/GalaxyRVR-Praxis.md) prüft im Stand, wie Abstand und Zielmaterial die Erkennung durch Ultraschall und Infrarot beeinflussen. [Messvorlage](messungen/README.md) · [Prüfprotokoll](docs/projekt/README.md) · [Roadmap](docs/steam/Roadmap.md)
 
@@ -45,7 +47,19 @@ make fehlerfaelle
 | [Eigene Fahrfirmware](src/main.cpp) | Geradeausfahrt mit Gierratenkorrektur, Wegschätzung und überwachte 180°-Wende. Benötigt eine zusätzliche MPU6050. Die IR-Eingänge dienen der Uno-Diagnose. |
 | [XIAO ESP32S3](platformio.ini) | Dieselbe Fahrlogik in Release und Debug mit ESP32-Treibern. Eigener Aufbau erforderlich. Die ESP32-CAM des Bausatzes hat eine andere Aufgabe. |
 | [Elf Einzelprogramme](examples/README.md) | Sechs Board- und Sensorbeispiele, vier Fahrversuche und eine Gesamtdiagnose. Alle lassen sich getrennt bauen. |
-| [Eigenes Dashboard](docs/projekt/Anforderungsauftrag-V0.1.md) | Entwurf mit zwölf Prüfungen. Die [Bedienbeispiele von SunFounder](https://docs.sunfounder.com/projects/galaxy-rvr/de/latest/quick_start/quick_start_robopilot.html) dienten als Anregung. |
+| [Eigenes Dashboard](docs/projekt/Anforderungsauftrag-V0.2.md) | Geplant mit Livebild, Handfahrt, Assistenz, Ausweichen und Objektfolge. Die [Bedienbeispiele von SunFounder](https://docs.sunfounder.com/projects/galaxy-rvr/de/latest/quick_start/quick_start_robopilot.html) dienten als Anregung. |
+
+## Wie ist die Weiterentwicklung aufgeteilt?
+
+| Etappe | Prüffähiges Ziel im Entwurf |
+|:---|:---|
+| AP0 bis AP3 | Aufbau prüfen, Antrieb nach Reset sperren, lokale Kommunikation und Livebild mit Status auf allen drei Geräten. |
+| AP4 | Erste eigenständig abnehmbare Handfahrt mit Abstandsschutz. Loslassen löst einen Stopp aus. |
+| AP5 und AP6 | Geschwindigkeitsbegrenzung und lokaler CSV-Export sind getrennt bewertbar. |
+| AP7 und AP8 | Bei belegtem Freiraum ausweichen oder einem markierten Ziel folgen. Bei Zielverlust und unklarem Weg stoppen. |
+| AP9 und AP10 | Visuelle Zielauswahl ausbauen und die Kernfunktionen gemeinsam prüfen. Die KI-Untersuchung bleibt optional. |
+
+Die Versuche MR-01 bis MR-10 verbinden die [Lernübersicht](docs/projekt/Lernübersicht_eine-seite-din-a4.md) mit der [Roadmap](docs/steam/Roadmap.md). V0.2 ist ein Entwurf ohne Umsetzungs- oder Fahrfreigabe.
 
 ## Fahrprogramm
 
@@ -119,7 +133,7 @@ Die Motorseiten stehen im Shield-Text umgekehrt zur Fahrlektion und zu `Pins.h`.
 
 `make konventionen` vergleicht die vier Leitfäden mit der Vorlage und prüft die Firmware mit clang-tidy und Doxygen. Am 30.12.2026 ergab der Lauf **0 Namenshinweise und 0 Doxygen-Warnungen**. Die Prüfregeln blieben unverändert. `make leitfaeden` führt nur den Vorlagenvergleich aus.
 
-`make auftrag` setzt den Anforderungsauftrag, `make pdf` das Praxisheft mit `schreiben_md_pdf`. Beide A4-Dateien stehen lokal unter `docs/projekt/` neben ihren Markdown-Quellen.
+`make doku` erzeugt die HTML-Dokumentation und fünf PDFs mit der Projektvorlage `schreiben_md_pdf`. Mit `make auftrag`, `make pdf`, `make benutzerinfo`, `make entwicklerinfo` und `make lernuebersicht` lassen sich V0.2, Praxisheft und die drei Handreichungen getrennt bauen. Das Lernblatt wird auf genau eine DIN-A4-Seite im Hochformat geprüft. Die Voraussetzungen stehen in der [Entwicklerinfo](docs/projekt/Entwicklerinfo.md).
 
 `make html` erzeugt mit Doxygen die Startseite `docs/doxygen/html/index.html` und ergänzt fehlende Sprungziele im Buchstabenindex. Unter „Requirements“ stehen die Verweise von F1 bis F4 auf Fahrprogramm und Tests. Die generierten PDF- und HTML-Dateien bleiben lokal.
 

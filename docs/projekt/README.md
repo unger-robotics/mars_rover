@@ -2,11 +2,11 @@
 
 **KI:** GPT-6 (Codex) · **Version:** 2026-12-30
 
-[Projektübersicht](../../README.md) · [Anforderungsauftrag V0.1](Anforderungsauftrag-V0.1.md) · [Praxisheft](GalaxyRVR-Praxis.md) · [Rechnertests](../../test/host/rover_test.cpp)
+[Projektübersicht](../../README.md) · [Dokumentation](../README.md) · [Benutzerinfo](Benutzerinfo.md) · [Entwicklerinfo](Entwicklerinfo.md) · [Lernübersicht](Lernübersicht_eine-seite-din-a4.md) · [Praxisheft](GalaxyRVR-Praxis.md) · [Rechnertests](../../test/host/rover_test.cpp)
 
 **Ergebnis am 30.12.2026** · 95 Testläufe am Rechner bestanden. Alle vier Fahrprofile und alle elf Beispiele kompiliert und gelinkt, ohne Compilerwarnungen. Die vier Leitfäden sind unverändert. `make konventionen` meldete **0 Namenshinweise und 0 Doxygen-Warnungen**. Kein Upload und keine Messung am Fahrzeug.
 
-**Abgrenzung zum Auftrag V0.1.** Hier geht es um die vorhandene Fahrsteuerung. Ein eigenes Dashboard mit Livebild, Handfahrt, Ausweichen und Objektfolge ist geplant. Die zwölf Abnahmetests im Anforderungsauftrag sind offen. Die heutigen Fehlerkennungen F1 bis F4 sind unabhängig von den Funktionsnummern F-01 bis F-12 des Entwurfs.
+**Abgrenzung zum [Anforderungsauftrag V0.2](Anforderungsauftrag-V0.2.md).** Der geprüfte Fahrprogrammstand ist `a1e5ea2`. Die Fehlerkennungen F1 bis F4 sind von F-01 bis F-20 im Entwurf unabhängig. AP0 bis AP10, der gesperrte Neustart, das Dashboard, die Assistenz und die automatischen Fahrfunktionen haben noch keine Abnahme. Die [Vorfassung V0.1](Anforderungsauftrag-V0.1.md) bleibt erhalten.
 
 Ausgangsstand war [0d8ca8c auf main](https://github.com/unger-robotics/mars_rover/tree/0d8ca8c28f5fb3be0e4d8e70666c4dd76f55bfaf) mit den lokalen Tests vom 29.12.2026. Am 30.12.2026 gab es drei getrennte Vergleiche.
 
@@ -118,7 +118,7 @@ Am 29.12.2026 wurden zusätzlich die Beispiele zu Messwertalter, Anhalteweg, Beg
 
 **Gegenprobe der Prüfregeln.** In einer temporären Kopie wurden `get_x_cm` wieder in `getX` umbenannt und das alte Tag `@use` in `Pins.h` eingesetzt. `make konventionen` meldete genau diese beiden Stellen und brach wie erwartet mit Fehlerstatus ab.
 
-Für die Wiederholung werden clang-tidy mit AVR-Unterstützung, Doxygen und die Uno-Header aus `pio pkg install -e uno` benötigt. Bei Bedarf `CLANG_TIDY` auf den absoluten Programmpfad setzen. Den Pfad zur Vorlage beschreibt der Abschnitt „Praxisheft bauen“.
+Für die Wiederholung werden clang-tidy mit AVR-Unterstützung, Doxygen und die Uno-Header aus `pio pkg install -e uno` benötigt. Bei Bedarf `CLANG_TIDY` auf den absoluten Programmpfad setzen. Den Pfad zur Vorlage beschreibt der Abschnitt „Dokumentation bauen und prüfen“.
 
 ### Ursachen der 22 Doxygen-Warnungen
 
@@ -189,7 +189,7 @@ Der [Markdown-Filter](../../scripts/doxy_markdown.py) bereitet Überschriften, E
 
 **Buchstabenindex.** Doxygen 1.18.0 erzeugt in vier kurzen Funktionslisten 20 Buchstabenlinks ohne Sprungziel. Das trat bereits vor der Umbenennung auf. Nach `doxygen Doxyfile` ergänzt [doxy_index.py](../../scripts/doxy_index.py) das jeweilige Ziel am ersten passenden Eintrag. Der Schritt verändert ausschließlich die erzeugten HTML-Listen. Ein zweiter Lauf lässt vorhandene Ziele unverändert.
 
-Die Linkprüfung erreichte 108 HTML-Dateien. Alle 2 064 internen HTML-Sprungverweise und 149 lokale Verweise in 19 Markdown-Dateien führten zu vorhandenen Zielen.
+Beim Stand V0.1 erreichte die Linkprüfung 108 HTML-Dateien. Alle 2 064 internen HTML-Sprungverweise und 149 lokale Verweise in 19 Markdown-Dateien führten zu vorhandenen Zielen. Die Prüfung zur Fassung V0.2 steht am Ende dieses Protokolls.
 
 ## Bauproben ohne Upload
 
@@ -258,8 +258,30 @@ Der frühere Bytevergleich bezog sich allein auf die Umbenennung. Mit den neuen 
 | XIAO, firmware.bin | `b976f814650b9ce695fb8ecac08f6acdfe08ea7b59c32e5dc9066d5b05f7b878` |
 | XIAO-Debug, firmware.bin | `eff023a86bebb430e9db1e412745a78fc5877f4a331ddd7271007f8ef36a0676` |
 
-## Praxisheft und Anforderungsauftrag bauen
+## Dokumentation bauen und prüfen
 
-`make pdf` setzt das Praxisheft. `make auftrag` setzt V0.1 des Anforderungsauftrags. Der Build liest aus dem lokalen Git-Klon von `schreiben_md_pdf` nur Makefile und LaTeX-Werkzeuge des geprüften Commits. Der Standardpfad ist `../../../latex/schreiben_md_pdf_github` relativ zum Rover-Repository. Für einen anderen Klon bei den betroffenen Make-Zielen `VORLAGE="/Pfad/zum/Klon"` ergänzen. Benötigt werden Git, GNU Make, Python 3, Pandoc, XeLaTeX, qpdf und pdfinfo.
+`make doku` baut die HTML-Seiten und alle aktuellen PDFs. Für die PDFs liest der Build aus dem lokalen Git-Klon von `schreiben_md_pdf` nur Makefile und LaTeX-Werkzeuge des geprüften Commits. Der Standardpfad ist `../../../latex/schreiben_md_pdf_github` relativ zum Rover-Repository. Für einen anderen Klon bei den betroffenen Make-Zielen `VORLAGE="/Pfad/zum/Klon"` ergänzen. Benötigt werden Git, GNU Make, Python 3, Pandoc, XeLaTeX, qpdf und pdfinfo. Für HTML zusätzlich Doxygen, Graphviz und LaTeX einrichten.
 
-Der Satz erfolgt unter `.pio/satz/`. Beide A4-Dokumente stehen nach Struktur- und Linkprüfung neben den Markdown-Quellen für [Praxisheft](GalaxyRVR-Praxis.md) und [Anforderungsauftrag](Anforderungsauftrag-V0.1.md). Das Make-Ziel verändert weder das Vorlagen-Repository noch die archivierten Datenblätter.
+Der Satz erfolgt unter `.pio/satz/`. Die PDFs stehen nach Struktur- und Linkprüfung neben ihren Markdown-Quellen. Das Lernblatt erhält eine eigene Prüfung von Seitenzahl, Format und Ausrichtung. Die Vorfassung lässt sich bei Bedarf mit `make auftrag AUFTRAG=docs/projekt/Anforderungsauftrag-V0.1` setzen.
+
+| Dokument | Einzelaufruf | A4-Seiten |
+|:---|:---|---:|
+| [Auftrag V0.2](Anforderungsauftrag-V0.2.md) | `make auftrag` | 18 |
+| [Praxisheft](GalaxyRVR-Praxis.md) | `make pdf` | 5 |
+| [Benutzerinfo](Benutzerinfo.md) | `make benutzerinfo` | 3 |
+| [Entwicklerinfo](Entwicklerinfo.md) | `make entwicklerinfo` | 4 |
+| [Lernübersicht](Lernübersicht_eine-seite-din-a4.md) | `make lernuebersicht` | 1 |
+
+### Dokumentprüfung V0.2 am 30.12.2026
+
+| Prüfung | Beobachtung |
+|:---|:---|
+| Markdown und PDF von V0.1 | Beide SHA-256-Prüfsummen vor und nach der Bearbeitung identisch. |
+| Struktur von V0.2 | Pandoc liest 18 Kapitel und 26 Tabellen. Alle zwölf Entscheidungen und zehn Versuchsnummern sind vorhanden. AP0 bis AP10 hängen nur von früheren Paketen ab. |
+| Rückverfolgbarkeit | 20 eindeutige Zuordnungen von Entwicklungsauftrag, Funktion, Test und Abnahmekriterium. Jede Zuordnung stimmt mit dem Modulplan überein. Alle Abnahmen stehen aus. |
+| PDF und Verweise | Fünf aktuelle PDFs im A4-Format. qpdf meldet keine Strukturfehler. Alle 55 internen Sprungverweise und 31 lokalen Dateiverweise haben ein Ziel. Seitenumbrüche und Tabellen in der gerenderten Fassung kontrolliert. |
+| Gegenprobe für das Lernblatt | In einer separaten Kopie eine zweite Seite ergänzt. Das Make-Ziel bricht vor der Übernahme ins Ausgabeverzeichnis ab. Das Original besteht die Prüfung auf eine DIN-A4-Seite im Hochformat. |
+| HTML und Markdown | In einem leeren Ausgabeverzeichnis 117 HTML-Dateien erzeugt. Alle elf Sprungziele des Modulplans, die Verweise auf die verschiedenen README-Dateien und die lokalen Pfade in 30 Markdown-Dateien einschließlich der äußeren Projektübersicht geprüft. Keine fehlenden Ziele. |
+| Regression der vorhandenen Software | 29 Uno-, 31 XIAO- und 35 Beispieltestläufe erneut bestanden. F1 bis F3 separat wiederholt. Vier Leitfäden bestätigt, jeweils null Namenshinweise und Doxygen-Warnungen. Die vier vorhandenen Firmwaredateien stimmen mit den oben protokollierten Prüfsummen überein. |
+
+Die Dokumentprüfung und die Rechnertests ergeben keine Fahrzeugabnahme. In dieser Iteration blieb die Fahrfirmware unverändert. Es gab keinen Firmware-Upload und keine Bedienprobe des geplanten Dashboards auf iPhone, iPad oder Mac.

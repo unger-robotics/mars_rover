@@ -2,7 +2,8 @@
 VORLAGE ?= $(abspath ../../../latex/schreiben_md_pdf_github)
 STAND := 46c5580ef1f998968b8119c840de1b566661b634
 NOTIZ := docs/projekt/GalaxyRVR-Praxis
-AUFTRAG := docs/projekt/Anforderungsauftrag-V0.1
+AUFTRAG := docs/projekt/Anforderungsauftrag-V0.2
+LERNBLATT := docs/projekt/Lernübersicht_eine-seite-din-a4
 SATZ := .pio/satz/$(STAND)
 HOST := .pio/host/rover_test
 TREIBER := test/host/rover_test.cpp $(wildcard src/hal/*.cpp src/logic/*.cpp)
@@ -25,6 +26,7 @@ PIO := PLATFORMIO_EXTRA_SCRIPTS=pre:scripts/avr_path.py $(PIO)
 endif
 
 .PHONY: hilfe test test-uno test-xiao test-beispiele fehlerfaelle uno xiao beispiele leitfaeden konventionen html pdf auftrag
+.PHONY: benutzerinfo entwicklerinfo lernuebersicht doku
 hilfe:
 	@echo "make test          Rechnertests für Uno, XIAO und historische Sketches"
 	@echo "make fehlerfaelle  Nur die drei Regressionstests F1, F2 und F3 am Uno-Modell"
@@ -34,7 +36,11 @@ hilfe:
 	@echo "make konventionen  Vier Leitfäden vergleichen, Namen und Doxygen prüfen"
 	@echo "make html          Doxygen-Dokumentation mit verlinktem Index bauen"
 	@echo "make pdf           Praxisheft mit schreiben_md_pdf setzen und prüfen"
-	@echo "make auftrag       Anforderungsauftrag V0.1 setzen und prüfen"
+	@echo "make auftrag       Anforderungsauftrag V0.2 setzen und prüfen"
+	@echo "make benutzerinfo  Einstieg und Fehlermeldungen als PDF"
+	@echo "make entwicklerinfo  Umgebung, Build und Testablauf als PDF"
+	@echo "make lernuebersicht  Lernblatt auf genau einer DIN-A4-Seite"
+	@echo "make doku          HTML und alle fünf aktuellen PDF-Dokumente"
 
 $(HOST) $(HOST)-xiao: $(QUELLEN) $(HEADERS) Makefile
 	@mkdir -p $(@D)
@@ -76,6 +82,23 @@ beispiele:
 auftrag:
 	@$(MAKE) -s pdf NOTIZ=$(AUFTRAG)
 
+benutzerinfo:
+	@$(MAKE) -s pdf NOTIZ=docs/projekt/Benutzerinfo
+
+entwicklerinfo:
+	@$(MAKE) -s pdf NOTIZ=docs/projekt/Entwicklerinfo
+
+lernuebersicht:
+	@$(MAKE) -s pdf NOTIZ=$(LERNBLATT)
+
+# Die fünf Dokumente verwenden dasselbe Satzverzeichnis nacheinander.
+doku: html
+	@$(MAKE) -s pdf
+	@$(MAKE) -s auftrag
+	@$(MAKE) -s benutzerinfo
+	@$(MAKE) -s entwicklerinfo
+	@$(MAKE) -s lernuebersicht
+
 leitfaeden:
 	@set -e; files="$$(git -C "$(VORLAGE)" ls-tree --name-only -r $(STAND) -- docs/konventionen/)"; \
 	test "$$(printf '%s\n' "$$files" | wc -l)" -eq 4; \
@@ -98,7 +121,16 @@ pdf:
 	@git -C "$(VORLAGE)" archive $(STAND) Makefile latex > $(SATZ)/vorlage.tar
 	@tar -xf $(SATZ)/vorlage.tar -C $(SATZ)
 	@cp $(NOTIZ).md $(SATZ)/$(NOTIZ).md
+ifeq ($(NOTIZ),$(LERNBLATT))
+	@# Nur das einseitige Lernblatt braucht kein Inhaltsverzeichnis.
+	@printf '%s\n' 'PANDOC_OPTS := $$(filter-out --toc,$$(PANDOC_OPTS))' | \
+	  $(MAKE) -s -B -C $(SATZ) -f Makefile -f - $(NOTIZ).pdf
+	@LC_ALL=C pdfinfo "$(SATZ)/$(NOTIZ).pdf" | awk \
+	  '/^Pages:/ {pages=$$2} /^Page size:/ {a4=($$0 ~ /\(A4\)/ && $$3 < $$5)} \
+	  END {if (pages!=1 || !a4) {print "Lernübersicht muss genau eine A4-Hochformatseite haben."; exit 1}}'
+else
 	@$(MAKE) -s -B -C $(SATZ) $(NOTIZ).pdf
+endif
 	@qpdf --check $(SATZ)/$(NOTIZ).pdf
 	@qpdf --json=2 --json-key=qpdf $(SATZ)/$(NOTIZ).pdf | python3 $(SATZ)/latex/linkziele.py
 	@cp $(SATZ)/$(NOTIZ).pdf $(NOTIZ).pdf
