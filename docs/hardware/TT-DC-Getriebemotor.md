@@ -54,6 +54,8 @@ mit \(r\) = Radradius, \(n\) = Drehzahl in rpm.
 
 #### Anbindung im GalaxyRVR
 
+Die folgenden Motorseiten entsprechen [Pins.h](../../include/Pins.h) und der [Fahrlektion](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/arduino/lesson5_car_move.html). Der [Shield-Text](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_galaxy_shield.html) ordnet die Seiten umgekehrt zu. Vor der Fahrt beide Gruppen am gesicherten Aufbau prüfen.
+
 - **Motor Port Left:** 3 Buchsen, 3 Motoren links → alle an einem Treiber, gesteuert über Arduino-Pins **D2** und **D3**.
 - **Motor Port Right:** 3 Buchsen, 3 Motoren rechts → anderer Treiber, gesteuert über **D4** und **D5**.
 
@@ -77,22 +79,7 @@ Typische Wahrheits-Tabelle (pro Seite):
 | 0   | 1   | Drehen rückwärts  | umgekehrte Drehrichtung          |
 | 1   | 1   | Elektr. Bremse    | Kurzschlussbremse, Motor stoppt schneller |
 
-**Geschwindigkeitsregelung** machst du später per **PWM**:
-
-- Einen der beiden Eingänge (z. B. IN1) mit `analogWrite()` pwm-modulieren,
-- den anderen Eingang konstant HIGH/LOW setzen (Richtung).
-
-Beispiel (Pseudocode, eine Seite):
-
-```cpp
-// Vorwärts, 50 % Geschwindigkeit
-digitalWrite(IN2_L, LOW);        // Richtung
-analogWrite(IN1_L, 128);         // 0..255 => 0..100 % PWM
-
-// Rückwärts, 100 % Geschwindigkeit
-digitalWrite(IN1_L, LOW);
-analogWrite(IN2_L, 255);
-```
+[Motor.cpp](../../src/hal/Motor.cpp) benutzt SoftPWM auf allen vier Signalleitungen. Für Vorwärtsfahrt wird links D2 und rechts D5 moduliert. Die jeweils andere Leitung erhält null. Ein PWM-Wert von 128 entspricht ungefähr halbem Tastgrad. Eine Aussage über die Drehzahl erfordert eine Messung.
 
 
 ## TT-DC-Getriebemotor – technische Daten

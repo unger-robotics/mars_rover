@@ -7,58 +7,56 @@
  * aber NICHT zum Antriebsstrang gehört.
  *
  * Architektur-Einordnung & Didaktik:
- * - **Abstraktion:** Die App-Ebene ruft `setCameraAngle(90)` auf, ohne zu
+ * - **Abstraktion:** Die App-Ebene ruft `set_camera_angle_deg(90)` auf, ohne zu
  * wissen, dass dahinter eine PWM-Generierung via `Servo.h` an Pin 6 steckt.
- * - **Sicherheit:** Software-Limits ("Clamping") schützen die Hardware
- * vor mechanischer Zerstörung (Servo auf Anschlag).
+ * - Die zulässigen Winkel für die Mechanik sind am Aufbau zu prüfen.
  * - **Concurrency:** Test-Funktionen sind "nicht-blockierend" implementiert,
  * damit der Hauptprozessor nicht in einem `delay()` gefangen ist.
  *
- * @dependency SoftPWM (für RGB LEDs an beliebigen Pins)
- * @dependency Servo   (Standard Arduino Lib)
+ * @dependency Uno mit Servo und SoftPWM, XIAO mit LEDC für den Kameraservo.
  */
 
 #include "hal/Actuator.h"
 #include "Pins.h"
 #include <Arduino.h>
+#if !defined(ARDUINO_XIAO_ESP32S3)
 #include <Servo.h>
 #include <SoftPWM.h>
+#endif
 
 // ==========================================================================
 // INTERNE HELPER (Anonyme Namespace -> "Private" im File-Scope)
 // ==========================================================================
 namespace {
 
-/**
- * @brief Servo-Objekt für die Kameraneigung.
- * @note  Global in dieser Datei, aber unsichtbar für andere Module.
- */
-Servo cameraServo;
+bool servo_ready = false;
+constexpr int min_angle_deg = 20;
+constexpr int max_angle_deg = 140;
 
-// --- Mechanische Sicherheitsgrenzen ---
-// Der Servo könnte technisch 0-180°, aber bei <20° oder >140°
-// stößt die Kamera-Halterung gegen das Chassis.
-constexpr int SERVO_MIN_SAFE = 20;
-constexpr int SERVO_MAX_SAFE = 140;
-
-// --- Optische Einstellungen ---
-// 30% Helligkeit reicht für Tests völlig aus und spart Strom.
-constexpr uint8_t RGB_BRIGHTNESS = 77;
+#if defined(ARDUINO_XIAO_ESP32S3)
+constexpr uint32_t servo_frequency_hz = 50;
+constexpr uint8_t servo_resolution_bits = 14;
+#else
+Servo camera_servo;
+constexpr uint8_t rgb_brightness = 77;
+#endif
 
 } // namespace
 
 namespace HAL::Actuator {
 
-/**
- * @brief Initialisierung der Peripherie.
- */
 void init() {
+#if defined(ARDUINO_XIAO_ESP32S3)
+    servo_ready = ledcAttach(Pin::Servo, servo_frequency_hz, servo_resolution_bits);
+    set_camera_angle_deg(90);
+#else
     // 1. SoftPWM starten (Timer-basiertes PWM auf beliebigen Pins)
     SoftPWMBegin();
 
     // 2. Servo verbinden und in sichere Startposition fahren
-    cameraServo.attach(Pin::Servo);
-    cameraServo.write(90); // 90° = Mitte/Geradeaus
+    camera_servo.attach(Pin::Servo);
+    servo_ready = camera_servo.attached();
+    set_camera_angle_deg(90);
 
     // 3. RGB-LEDs konfigurieren
     // FadeTime = 0 bedeutet sofortiges Umschalten (hartes Blinken)
@@ -70,65 +68,63 @@ void init() {
     SoftPWMSet(Pin::RGB_R, 0);
     SoftPWMSet(Pin::RGB_G, 0);
     SoftPWMSet(Pin::RGB_B, 0);
+#endif
 }
 
-/**
- * @brief Setzt den Kamerawinkel mit mechanischem Schutz.
- *
- * @details
- * Implementiert "Clamping": Werte außerhalb des sicheren Bereichs
- * werden auf die Grenzen gezwungen.
- */
-void setCameraAngle(int angleDeg) {
-    // Schutzlogik (Clamping)
-    if (angleDeg < SERVO_MIN_SAFE) {
-        angleDeg = SERVO_MIN_SAFE;
-    } else if (angleDeg > SERVO_MAX_SAFE) {
-        angleDeg = SERVO_MAX_SAFE;
+bool is_ready() { return servo_ready; }
+
+void set_camera_angle_deg(int angle_deg) {
+    if (!servo_ready)
+        return;
+    angle_deg = constrain(angle_deg, min_angle_deg, max_angle_deg);
+#if defined(ARDUINO_XIAO_ESP32S3)
+    // 1 bis 2 ms im 20-ms-Rahmen. Mittelstellung bei 1,5 ms.
+    const uint32_t pulse_us = 1000UL + (angle_deg * 1000UL + 90) / 180;
+    constexpr uint32_t period_us = 1000000UL / servo_frequency_hz;
+    const uint32_t duty = ((pulse_us << servo_resolution_bits) + period_us / 2) / period_us;
+    if (!ledcWrite(Pin::Servo, duty)) {
+        servo_ready = false;
+        ledcDetach(Pin::Servo);
+        pinMode(Pin::Servo, OUTPUT);
+        digitalWrite(Pin::Servo, LOW);
     }
-
-    cameraServo.write(angleDeg);
+#else
+    camera_servo.write(angle_deg);
+#endif
 }
 
-/**
- * @brief Nicht-blockierender RGB-Test (State Machine).
- *
- * @details
- * Statt `delay(1000)` nutzen wir `millis()`.
- * Das ermöglicht dem Rover, während des Blinkens weiter Sensoren
- * zu lesen oder Motoren zu steuern.
- */
-void rgbTest() {
-    static unsigned long lastChange = 0; // "Gedächtnis" für letzte Zeit
+#if !defined(ARDUINO_XIAO_ESP32S3)
+void rgb_test() {
+    static unsigned long last_change_ms = 0; // "Gedächtnis" für letzte Zeit
     static uint8_t state = 0;            // 0=Rot, 1=Grün, 2=Blau
 
-    unsigned long now = millis();
+    unsigned long now_ms = millis();
 
     // Ist 1 Sekunde vergangen? Wenn nein, sofort zurück (nicht blockieren!)
-    if (now - lastChange < 1000UL) {
+    if (now_ms - last_change_ms < 1000UL) {
         return;
     }
-    lastChange = now;
+    last_change_ms = now_ms;
 
     // Zustandsautomat für die Farben
     switch (state) {
     case 0: // ROT
         Serial.println(F("[Test] RGB: Rot"));
-        SoftPWMSet(Pin::RGB_R, RGB_BRIGHTNESS);
+        SoftPWMSet(Pin::RGB_R, rgb_brightness);
         SoftPWMSet(Pin::RGB_G, 0);
         SoftPWMSet(Pin::RGB_B, 0);
         break;
     case 1: // GRÜN
         Serial.println(F("[Test] RGB: Grün"));
         SoftPWMSet(Pin::RGB_R, 0);
-        SoftPWMSet(Pin::RGB_G, RGB_BRIGHTNESS);
+        SoftPWMSet(Pin::RGB_G, rgb_brightness);
         SoftPWMSet(Pin::RGB_B, 0);
         break;
     case 2: // BLAU
         Serial.println(F("[Test] RGB: Blau"));
         SoftPWMSet(Pin::RGB_R, 0);
         SoftPWMSet(Pin::RGB_G, 0);
-        SoftPWMSet(Pin::RGB_B, RGB_BRIGHTNESS);
+        SoftPWMSet(Pin::RGB_B, rgb_brightness);
         break;
     }
 
@@ -136,50 +132,45 @@ void rgbTest() {
     state = (state + 1) % 3;
 }
 
-/**
- * @brief Nicht-blockierender Servo-Sweep.
- *
- * @details
- * Bewegt den Servo langsam hin und her ("Winken").
- * Auch hier: Kein `delay()`, sondern kleine Schritte alle 40ms.
- */
-void servoTest() {
-    static unsigned long lastMove = 0;
-    static int angle = 90;
+#endif
+
+void servo_test() {
+    static unsigned long last_move_ms = 0;
+    static int angle_deg = 90;
     static int direction = 1; // +1 = hoch, -1 = runter
 
     // Logging-Filter: Nur Änderungen ausgeben, um Serial nicht zu fluten
-    static int lastLoggedAngle = -1;
+    static int last_logged_angle_deg = -1;
 
-    unsigned long now = millis();
+    unsigned long now_ms = millis();
 
     // Update-Rate: 40ms (~25 Hz) für flüssige Bewegung
-    if (now - lastMove < 40UL) {
+    if (now_ms - last_move_ms < 40UL) {
         return;
     }
-    lastMove = now;
+    last_move_ms = now_ms;
 
     // Neuen Winkel berechnen
-    angle += (direction * 2); // 2 Grad pro Schritt
+    angle_deg += (direction * 2); // 2 Grad pro Schritt
 
     // Richtungsumkehr an den Grenzen (Ping-Pong)
-    if (angle >= SERVO_MAX_SAFE) {
-        angle = SERVO_MAX_SAFE;
+    if (angle_deg >= max_angle_deg) {
+        angle_deg = max_angle_deg;
         direction = -1; // Rückwärtsgang
-    } else if (angle <= SERVO_MIN_SAFE) {
-        angle = SERVO_MIN_SAFE;
+    } else if (angle_deg <= min_angle_deg) {
+        angle_deg = min_angle_deg;
         direction = 1; // Vorwärtsgang
     }
 
     // Hardware ansteuern
-    cameraServo.write(angle);
+    set_camera_angle_deg(angle_deg);
 
     // Diagnose-Ausgabe (nur alle 10 Grad)
-    if (abs(angle - lastLoggedAngle) >= 10) {
+    if (abs(angle_deg - last_logged_angle_deg) >= 10) {
         Serial.print(F("[Test] Servo: "));
-        Serial.print(angle);
+        Serial.print(angle_deg);
         Serial.println(F(" Grad"));
-        lastLoggedAngle = angle;
+        last_logged_angle_deg = angle_deg;
     }
 }
 

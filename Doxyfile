@@ -36,15 +36,23 @@ ALIASES               += "dependency=\par Dependency:"
 ALIASES               += "unit=\par Unit:"
 
 # --- 3. Eingabe und Dateistruktur ---
-INPUT                  = ./include ./src ./README.md ./CONTRIBUTING.md
+INPUT                  = ./include ./src ./test/host/rover_test.cpp ./README.md ./CONTRIBUTING.md
+INPUT                 += CHANGELOG.md examples/README.md messungen/README.md
+INPUT                 += docs/projekt/README.md docs/projekt/GalaxyRVR-Praxis.md
+INPUT                 += docs/projekt/Anforderungsauftrag-V0.1.md
+INPUT                 += docs/steam/Roadmap.md docs/steam/Kanban-Board.md docs/konventionen
+USE_MDFILE_AS_MAINPAGE = README.md
+# Markdown-Quellen mit YAML, Formeln und siunitx unverändert für den PDF-Satz behalten.
+FILTER_PATTERNS        = *.md="python3 scripts/doxy_markdown.py"
+EXTRA_PACKAGES         = amsmath
 FILE_PATTERNS          = *.h *.cpp *.md
 RECURSIVE              = YES
 
 # Ausschlüsse: Ignoriere PlatformIO Build-Ordner, die temporären Dateien enthalten
-EXCLUDE_PATTERNS       = */.pio/* */build/* */test/*
+EXCLUDE_PATTERNS       = */.pio/* */build/*
 # Fügen Sie hier auch den Ordner hinzu, in dem die Dokumentation gespeichert wird,
 # um keine rekursiven Fehler zu erhalten.
-EXCLUDE_PATTERNS      += */docs/*
+EXCLUDE_PATTERNS      += */docs/doxygen/*
 EXCLUDE_SYMBOLS        =
 
 # --- 4. Ausgabeeinstellungen ---

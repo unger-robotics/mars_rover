@@ -81,7 +81,7 @@ void loop() {
             // ACTION: Motoren bestromen.
             // VERIFIKATION: Drehen beide Räder in Fahrtrichtung?
             // Falls ein Rad rückwärts dreht -> Kabel am Motor tauschen!
-            HAL::Motor::setSpeed(Config::SpeedTest, Config::SpeedTest);
+            HAL::Motor::set_pwm(Config::SpeedTest, Config::SpeedTest);
 
             currentState = TestState::Pause1;
             break;
@@ -98,7 +98,7 @@ void loop() {
 
             // ACTION: Negative Werte übergeben.
             // VERIFIKATION: Software-PWM muss Vorzeichen korrekt handhaben.
-            HAL::Motor::setSpeed(-Config::SpeedTest, -Config::SpeedTest);
+            HAL::Motor::set_pwm(-Config::SpeedTest, -Config::SpeedTest);
 
             currentState = TestState::Pause2;
             break;
@@ -114,7 +114,7 @@ void loop() {
 
             // ACTION: Panzer-Wende (Pivot Turn).
             // VERIFIKATION: Linkes Rad rückwärts, Rechtes Rad vorwärts.
-            HAL::Motor::setSpeed(-Config::SpeedTest, Config::SpeedTest);
+            HAL::Motor::set_pwm(-Config::SpeedTest, Config::SpeedTest);
 
             currentState = TestState::Fertig;
             break;

@@ -1,214 +1,126 @@
 ---
-title: "GalaxyRVR Profi – Firmware-Dokumentation"
+title: "GalaxyRVR · Mars-Rover mit Arduino Uno"
 file: "README.md"
-version: "1.4.0"
-author: "Jan Unger"
-status: "active"
 kanban.board: "Mars Rover"
 ---
 
-# GalaxyRVR Profi – Firmware-Dokumentation
+# GalaxyRVR · Mars-Rover mit Arduino Uno
 
-Diese Dokumentation beschreibt die professionelle Firmware-Architektur für den SunFounder Galaxy RVR.
-Das Projekt dient als Referenzimplementierung für Embedded-C++-Entwicklung, mit Fokus auf Modularität, Wartbarkeit und deterministisches Zeitverhalten.
+**[Anforderungsauftrag V0.1 · Eigene Firmware und Dashboard](docs/projekt/Anforderungsauftrag-V0.1.md)**
 
-## Links
+Auf iPhone, iPad und Mac soll ein gemeinsames Dashboard das Livebild zeigen. Der Fahrer soll den Rover selbst steuern, Hindernissen ausweichen lassen oder ein Objekt zum Folgen auswählen können. Diese Funktionen sind geplant. Der erste Schritt ist ein aktuelles Kamerabild mit Fahrzeugstatus bei gesperrtem Antrieb.
 
-- [SunFounder Galaxy RVR Kit](https://www.sunfounder.com/products/galaxy-rvr-kit) (Beispiel-Link)
-- API-Dokumentation (Doxygen): wird nicht eingecheckt. Lokal mit `doxygen Doxyfile` erzeugen, danach `docs/doxygen/html/index.html` öffnen.
-- [Projekt-Board & Roadmap](./docs/steam/Roadmap.md)
+**Jetzt ausprobieren.** [MR-01 · Karton und Stoff vergleichen](docs/projekt/GalaxyRVR-Praxis.md) prüft im Stand, wie Abstand und Zielmaterial die Erkennung durch Ultraschall und Infrarot beeinflussen. [Messvorlage](messungen/README.md) · [Prüfprotokoll](docs/projekt/README.md) · [Roadmap](docs/steam/Roadmap.md)
 
----
+> **Der Rover kann nach dem Einschalten oder einem Reset selbstständig anfahren.** Die aktuelle Fahrfirmware sperrt beide Antriebsseiten nach einem erkannten Fehler bis zum Reset. Der Entwurf für das Dashboard sieht auch nach dem Neustart eine bewusste Freigabe vor. Die Wirkung am Fahrzeug ist noch offen. Für den Einstieg den Rover gegen Losfahren sichern und nur die [Sensorbeispiele](examples/README.md) nutzen.
 
-## 1. Projektphilosophie & Zielsetzung
+## Wenn der Rover stehen bleibt
 
-Herkömmliche Maker-Projekte leiden häufig unter monolithischem „Spaghetti-Code“, der Hardwarezugriffe, Logik und Timing vermischt. Dieses Projekt verfolgt einen industriellen Ansatz:
+Im seriellen Monitor mit 115200 Baud erscheint die Fehlerkennung. Bei F1 bis F4 setzt die [Fahrsteuerung](src/main.cpp) die PWM-Befehle auf **0/0**. Der Rover kann ausrollen. Auch nach Rückkehr gültiger Daten bleibt er gesperrt. Vor dem Reset die Ursache klären und den Rover sichern.
 
-- **Schichten-Architektur (Layered Architecture):**
-  Strikte Trennung von Hardware-Treibern (HAL) und Verhaltenslogik.
+| Meldung | Auslöser | Am gesicherten Aufbau prüfen |
+|:---|:---|:---|
+| F1 · IMU | MPU6050 fehlt, liefert unvollständige Daten oder fällt im Betrieb aus | Zusatzsensor, I²C-Verbindung, Adresse und Stillstand während der Kalibrierung |
+| F2 · Kein Echo | Die Echomessung liefert 0 µs | Ausrichtung, Anschluss D10 und eine ebene Testfläche in Reichweite. Auch bei freier Strecke kann ein Echo fehlen. |
+| F3 · Ungültiger Abstand | Der Puls liegt außerhalb der Prüfgrenzen, etwa bei einem Ziel zu nah am Sensor | Nahbereich und freie Sicht des Sensors. Die vorige Fernmessung wird verworfen. |
+| F4 · PWM-Ausgabe | Der Servotreiber oder ein Motor-PWM-Kanal meldet einen Fehler | Board, Pinbelegung und verfügbare PWM-Kanäle. Der Treiber kennt die tatsächliche Radbewegung nicht. |
 
-- **Deterministisches Timing:**
-  Ziel ist eine Hauptschleife ohne lange blockierende `delay()`-Aufrufe. Im aktuellen Stand taktet die Fahrschleife mit `delay(5)`; die 180°-Wende blockiert bewusst, ist aber zeitlich begrenzt (siehe [Sicherheitsverhalten der Wende](#sicherheitsverhalten-der-wende)).
+## Erste Prüfung am Rechner
 
-- **Doppelte Legitimation:**
-  Der Code ist so geschrieben, dass er fachlich präzise (für Experten) und gleichzeitig didaktisch transparent (für Lernende) ist.
+Im Verzeichnis mit `platformio.ini` genügen GNU Make und ein C++-Compiler mit C++17 und C++20. Für das Uno-Modell allein reicht C++17 mit `make test-uno`.
 
-### Ziel-Plattformen
+```bash
+make test
+make fehlerfaelle
+```
 
-Der Code ist plattformunabhängig konzipiert und unterstützt zwei Targets:
+`make test` führt **95 lokale Testläufe** aus. Das Uno-Modell besteht 29, das XIAO-Modell 31 und die fünf historischen Programme zusammen 35. `make fehlerfaelle` wiederholt F1 bis F3 am Uno-Modell. Die Simulation ersetzt die Elektronik und prüft die Befehle der echten Fahrlogik und Treiber.
 
-- **Production:** Arduino Uno R3 (ATmega328P) – Ressourcenoptimiert.
-- **Experimental:** Seeed Studio XIAO ESP32S3 – Performance & modernes C++20.
+**Eigene Sketches anpassen.** Die öffentlichen C++-Namen haben sich geändert. Für die linke und rechte Motorgruppe heißt der Aufruf jetzt `HAL::Motor::set_pwm(links, rechts)`, für die Gierrate `HAL::Sensor::get_yaw_rate_dps()`. Die [Umbenennungstabelle im Prüfprotokoll](docs/projekt/README.md) enthält alle bisherigen und neuen Aufrufe.
 
----
+## Welches Programm leistet was?
 
-## 2. Architektur-Konzept
+| Variante | Stand |
+|:---|:---|
+| [Eigene Fahrfirmware](src/main.cpp) | Geradeausfahrt mit Gierratenkorrektur, Wegschätzung und überwachte 180°-Wende. Benötigt eine zusätzliche MPU6050. Die IR-Eingänge dienen der Uno-Diagnose. |
+| [XIAO ESP32S3](platformio.ini) | Dieselbe Fahrlogik in Release und Debug mit ESP32-Treibern. Eigener Aufbau erforderlich. Die ESP32-CAM des Bausatzes hat eine andere Aufgabe. |
+| [Elf Einzelprogramme](examples/README.md) | Sechs Board- und Sensorbeispiele, vier Fahrversuche und eine Gesamtdiagnose. Alle lassen sich getrennt bauen. |
+| [Eigenes Dashboard](docs/projekt/Anforderungsauftrag-V0.1.md) | Entwurf mit zwölf Prüfungen. Die [Bedienbeispiele von SunFounder](https://docs.sunfounder.com/projects/galaxy-rvr/de/latest/quick_start/quick_start_robopilot.html) dienten als Anregung. |
 
-Das System folgt dem Prinzip der **Separation of Concerns**.
-Abhängigkeiten verlaufen ausschließlich von oben nach unten
-(„High-Level modules should not depend on low-level modules“ – Dependency Inversion Principle).
+## Fahrprogramm
 
-### Schicht 1: HAL (Hardware Abstraction Layer)
+1. **Hardware.** [Motor](src/hal/Motor.cpp) setzt die PWM-Befehle für je drei Motoren pro Seite. [Sensor](src/hal/Sensor.cpp) verarbeitet Ultraschall, Akkuspannung und MPU6050. [Actuator](src/hal/Actuator.cpp) bedient die Kameraneigung und am Uno zusätzlich das Licht.
+2. **Geradeausfahrt.** [DriveAssistant](src/logic/DriveAssistant.cpp) regelt die Gierrate auf null. Vom PID-Regler ist nur der P-Anteil mit Faktor 0,6 aktiv. Der Trimm von 5 erzeugt ohne weitere Korrektur die Sollwerte 95 und 105. Die PWM-Zahlen sind keine gemessenen Geschwindigkeiten.
+3. **Wegschätzung.** [Odometry](src/logic/Odometry.h) schätzt den Weg aus Zeit, Akkuspannung und integriertem Gierwinkel. Die Referenz beträgt 30,40 cm/s bei 8,08 V. Das Programm misst keine Radumdrehungen.
+4. **Entscheidung.** [Die Hauptschleife](src/main.cpp) prüft zuerst die IMU und den Status der Frontmessung. Bei einem gültigen Abstand unter 15 cm stoppt der Rover. Nach 500 ms prüft er beide Sensoren erneut und dreht nur, wenn das Hindernis weiterhin zu nah ist. Die Grenzwerte und Fahrgeschwindigkeiten stehen in [Config.h](include/Config.h).
 
-- **Verzeichnis:** `src/hal/`
-- **Verantwortung:** Kapselung der physischen Hardware.
-- **Details:**
-  - Abstraktion von Registerzugriffen, I²C-Kommunikation und PWM-Erzeugung.
-  - Beispiel: `HAL::Motor::setSpeed(int speed)` steuert die Motoren an – unabhängig davon, ob dahinter eine H-Brücke per PWM oder ein Bus-System liegt.
-  - **Sensor-Fusion:** Rohdaten der IMU (Gyroskop/Accelerometer) werden hier vorverarbeitet (z. B. Komplementärfilter), um stabile Lagewinkel bereitzustellen.
+Der [Sensortreiber](src/hal/Sensor.h) misst beim ersten Aufruf und danach frühestens alle 100 ms. Er wartet mit einem Zeitlimit von 18 ms auf das Echo. Zwischen zwei Messungen verwendet er den letzten Status. Ein Fehlversuch macht den Abstand sofort ungültig. Eine Störung zwischen zwei Abfragen kann erst bei der nächsten Messung erkannt werden.
 
-### Schicht 2: Logik & Verhalten (Logic Layer)
+### Überwachung der Wende
 
-- **Verzeichnis:** `src/logic/`
-- **Verantwortung:** Reine Algorithmen, Regelungstechnik und Odometrie (plattform-agnostisch).
-- **Details:**
-  - **Odometrie (Koppelnavigation):** Schätzung der Position $(x, y)$ durch Integration von Geschwindigkeit (mit Spannungskompensation) und Gyroskop-Winkel:
-    $$x_{t} = x_{t-1} + v_{t} \cdot \cos(\theta) \cdot \Delta t$$
-  - **DriveAssistant:** PID-Regler ($K_p=0.6$) mit statischem Bias-Trim, der die Gierrate (Yaw-Rate) nutzt, um den Rover aktiv auf Kurs zu halten.
+`perform_turn_180()` überwacht die Sensoren auch während der Drehung. Die Drehphase endet ab einem integrierten Winkelbetrag von 177,5°. Die verbleibenden 2,5° sind eine Annahme für den Auslauf. Die Grenzen sind vorläufig.
 
-### Schicht 3: Anwendung (Application Layer)
+| Abbruch | Vergleich in der Drehphase | Parameter |
+|:---|:---|:---|
+| Kein Fortschritt | Mehr als 800 ms ohne weiteren Zuwachs um mindestens 5° gegenüber der letzten Marke | `TurnStallTimeoutMs`, `TurnMinProgressDeg` |
+| Zeitgrenze | Mehr als 5 s | `TurnTimeoutMs` |
+| Kippen | Betrag der Längsneigung über 60° | `TurnMaxPitchDeg` |
+| Sensorfehler | IMU-Aktualisierung fehlgeschlagen oder Echo ungültig | `check_sensors` · F1 bis F3 |
 
-- **Verzeichnis:** `src/main.cpp`
-- **Verantwortung:** High-Level-Steuerung und Zustandsmanagement.
-- **Details:**
-  - Verwaltet die Modi:
-    - **Cruise:** PID-stabilisierte Geradeausfahrt.
-    - **Obstacle Avoidance:** Inertia-kompensierte 180°-Wende, überwacht auf Zeit, Drehfortschritt, Kippen und gültige Messwerte.
-    - **Fehlersperre:** Nach einem Abbruch bleiben die Motoren aus, bis der Rover zurückgesetzt wird.
-  - Stellt sicher, dass Sicherheitschecks (z. B. Not-Aus bei Kippen) zyklisch durchlaufen werden.
+Bei einem Abbruch gibt `perform_turn_180()` nach dem Stoppbefehl den Grund als `ManeuverResult` zurück. Die Hauptschleife sperrt weitere Fahrt bis zum Reset und wiederholt die Fehlermeldung. Auch nach einem Reset müssen Initialisierung, Kalibrierung und Sensorprüfung erneut gelingen.
 
-### Sicherheitsverhalten der Wende
+## Anschlüsse am Uno
 
-`performTurn180()` dreht den Rover auf der Stelle, bis die IMU 177,5° meldet (2,5° Auslauf bis 180°). Während der Drehphase gelten diese Abbruchbedingungen:
+[Pinzuordnung im Code](include/Pins.h) · [Shield-Handbuch](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_galaxy_shield.html) · [Fahrlektion](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/arduino/lesson5_car_move.html) · [Spannungsmessung](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/arduino/lesson11_solar_panel.html)
 
-| Abbruch | Bedingung | Konstante in `Config.h` |
-| --- | --- | --- |
-| Kein Drehfortschritt | Drehwinkel wächst 800 ms lang um weniger als 5° (blockierte Räder, IMU-Ausfall) | `TurnStallTimeoutMs`, `TurnMinProgressDeg` |
-| Zeitgrenze | Drehphase länger als 5 s | `TurnTimeoutMs` |
-| Kippgrenze | Längsneigung über 60° | `TurnMaxPitchDeg` |
-| Ungültiger Messwert | Gierrate oder Neigung ist NaN oder unendlich | – |
+| Funktion | Pin im Projekt | Hinweis |
+|:---|:---|:---|
+| Motor links | D2 vorwärts, D3 rückwärts | Softwarezuordnung |
+| Motor rechts | D5 vorwärts, D4 rückwärts | Softwarezuordnung |
+| Kamera-Neigung | D6 | Servo |
+| IR links / rechts | D8 / D7 | Digitale Hindernismeldung bei LOW |
+| Ultraschall | D10 | Trigger und Echo teilen sich eine Leitung |
+| RGB | D12 / D13 / D11 | Rot, Grün, Blau |
+| Akku | A3 | Spannung über Teiler, kein Stromsensor |
+| Zusätzliche MPU6050 | A4 / A5 | SDA / SCL, erwartete Adresse 0x68 |
+| ESP32-CAM | D0 / D1 | Gemeinsame serielle Schnittstelle mit USB, Modusschalter beachten |
 
-Bei jedem Abbruch stoppt die Funktion die Motoren und liefert den Grund als `ManeuverResult`. Die `loop()` sperrt daraufhin jede weitere Fahrt und meldet einmal pro Sekunde `[FEHLER] <Grund> | Reset erforderlich` auf der seriellen Schnittstelle. Weiter geht es erst nach einem Reset.
+Die Motorseiten stehen im Shield-Text umgekehrt zur Fahrlektion und zu `Pins.h`. Vor dem ersten Fahrversuch beide Gruppen und deren Drehsinn einzeln am gesicherten Aufbau prüfen. Die frontalen IR-Module liefern keinen Nachweis für eine Absturzsicherung.
 
-> **Hinweis:** Die Grenzwerte sind vorläufig. In der Simulation dauerte die Drehphase bei 90 °/s rund 2 s. Die tatsächliche Dauer am Rover auf verschiedenen Böden und bei fast leerem Akku messen und die Konstanten danach anpassen.
+## Alternativer Aufbau mit dem XIAO ESP32S3
 
----
+**Entwurf für die Bauprobe, am Fahrzeug ungeprüft.** Der XIAO braucht eine eigene Beschaltung. Keine 5-V-Signale direkt an die GPIOs legen. Vor dem Anschluss Pegelanpassung, Spannungsteiler und Motorfreigabe anhand des [Prüfprotokolls](docs/projekt/README.md) prüfen.
 
-## 3. Ordnerstruktur
+| Aufgabe | XIAO-Anschluss laut [Pins.h](include/Pins.h) |
+|:---|:---|
+| Motor links vorwärts / rückwärts | D1 / D3 |
+| Motor rechts vorwärts / rückwärts | D8 / D9 |
+| MPU6050 | D4 / D5 für SDA / SCL |
+| Ultraschall | D10, Trigger und Echo gemeinsam |
+| Kameraservo | D7 bei USB-CDC |
+| Spannung | A0 mit einem Drittel der Akkuspannung |
+| IR und RGB | In diesem Profil unbelegt |
 
-Die Struktur ist für PlatformIO optimiert: Zentrale Konfiguration liegt in `include/`, die Module mit Header und Implementierung liegen in `src/`.
+## Verzeichnisse
 
-```text
-mars-rover/
-├── docs/                   # Dokumentation
-│   ├── archive/            # Ältere Lektions-Sketches
-│   ├── datasheets/         # Hardware-Spezifikationen
-│   ├── doxygen/            # Generierte HTML-API-Doku (nicht eingecheckt)
-│   ├── hardware/           # Hintergrund zu Rover und Hardware
-│   ├── images/             # Abbildungen
-│   ├── Robotik-Engineering/ # Notizen zum Ausbau: Pi 5, ROS 2, Kamera, Mapping, Chassis
-│   └── steam/              # Konzept, Roadmap, Kanban, Phasen-Notizen
-├── include/                # Zentrale Konfiguration
-│   ├── Config.h            # Systemkonfiguration (constexpr)
-│   └── Pins.h              # Hardware-Mapping
-├── src/                    # Implementierung (Header und .cpp)
-│   ├── hal/                # Treiber (Motor, Sensor, Aktor)
-│   ├── logic/              # Algorithmen (PID, Odometrie, Fahrassistent)
-│   └── main.cpp            # Einstiegspunkt, Wende und Fehlersperre
-├── test/                   # Unit-Tests & Diagnose-Sketches
-└── platformio.ini          # Build-Umgebungen
-````
+| Ort | Inhalt |
+|:---|:---|
+| [src](src/) und [include](include/) | Anwendung, Hardwaretreiber, Logik, Pins und Konfiguration |
+| [test/host](test/host/) | Reproduzierbare Tests am Entwicklungsrechner |
+| [examples](examples/README.md) | Elf getrennt baubare Einzelprogramme, nach Boards, Sensoren, Diagnose und Fahrversuchen getrennt |
+| [messungen](messungen/README.md) | CSV-Vorlage und Auswertungsregeln |
+| [docs/projekt](docs/projekt/README.md) und [docs/konventionen](docs/konventionen/) | Prüfbericht, Versuche und die vier Leitfäden aus [schreiben_md_pdf](https://github.com/unger-robotics/schreiben_md_pdf/tree/46c5580ef1f998968b8119c840de1b566661b634/docs/konventionen) |
+| [docs/hardware](docs/hardware/), [Datenblätter](docs/datasheets/), [Bilder](docs/images/) | Hardware-Notizen und Referenzen. Bei Widersprüchen Stand und Revision prüfen. |
+| [docs/steam](docs/steam/), [Robotik-Engineering](docs/Robotik-Engineering/), [Archiv](docs/archive/) | Frühere Lernphasen, Ausbauideen zu Kamera, Pi und ROS 2 sowie Lektionscode |
 
------
+## Bauen und dokumentieren
 
-## 4\. Hardware-Konfiguration (Mapping)
+`make uno` und `make xiao` bauen je Release und Debug in GNU++17 bzw. GNU++20. `make beispiele` baut alle elf Sketches. Die Befehle laden keine Firmware auf ein Board. Der auf diesem ARM-Mac verwendete AVR-Compiler sowie die Bauproben sind im [Prüfprotokoll](docs/projekt/README.md) beschrieben.
 
-Die Pin-Belegung ist zentral in `include/Pins.h` definiert.
-„Magische Zahlen“ im Code werden vermieden.
+`make konventionen` vergleicht die vier Leitfäden mit der Vorlage und prüft die Firmware mit clang-tidy und Doxygen. Am 30.12.2026 ergab der Lauf **0 Namenshinweise und 0 Doxygen-Warnungen**. Die Prüfregeln blieben unverändert. `make leitfaeden` führt nur den Vorlagenvergleich aus.
 
-| Aktor / Sensor | Arduino-Pin | Signal-Typ       | Anmerkung                          |
-| -------------- | ----------: | ---------------- | ---------------------------------- |
-| Motor links    |        2, 3 | SoftPWM / HW-PWM | Pin 2 ist Richtung/PWM via SoftPWM |
-| Motor rechts   |        4, 5 | SoftPWM / HW-PWM | Pin 4 ist Richtung/PWM via SoftPWM |
-| IMU (MPU6050)  |       A4,A5 | I²C              | Standard `Wire`-Library            |
-| Ultraschall    |        7, 8 | Digital I/O      | Trigger / Echo                     |
-| Servo (Tilt)   |          10 | PWM              | Kamera-Neigung                     |
-| IR-Sensoren    |       11,12 | Digital In       | Hinderniserkennung (Links/Rechts)  |
+`make auftrag` setzt den Anforderungsauftrag, `make pdf` das Praxisheft mit `schreiben_md_pdf`. Beide A4-Dateien stehen lokal unter `docs/projekt/` neben ihren Markdown-Quellen.
 
------
+`make html` erzeugt mit Doxygen die Startseite `docs/doxygen/html/index.html` und ergänzt fehlende Sprungziele im Buchstabenindex. Unter „Requirements“ stehen die Verweise von F1 bis F4 auf Fahrprogramm und Tests. Die generierten PDF- und HTML-Dateien bleiben lokal.
 
-## 5\. Coding Guidelines & Dokumentation
-
-Um die Software wartbar und sicher zu halten, gelten folgende Richtlinien (siehe `CONTRIBUTING.md`).
-
-### 5.1 Dokumentations-Stil (Doxygen)
-
-Doxygen wird mit Custom-Tags genutzt, um nicht nur das **Wie**, sondern auch das **Warum** und Sicherheitsaspekte zu dokumentieren:
-
-  * `@brief` – Kurze Zusammenfassung (Was tut es?).
-  * `@details` – Technische Tiefe, Algorithmen, Zustandsdiagramme.
-  * `@safety` – Kritische Hinweise, z. B. „Funktion stoppt Motoren bei Verbindungsabbruch“.
-  * `@hardware` – Listet physische Abhängigkeiten auf.
-  * `@pre` – Vorbedingungen, z. B. „Rover muss stillstehen“.
-
-### 5.2 C++-Standards
-
-  * **`constexpr` statt `#define`:**
-    Typ-sichere Konstanten, die zur Compile-Zeit ausgewertet werden.
-
-  * **`enum class`:**
-    Verhindert implizite Typumwandlungen und erhöht die Lesbarkeit von Zustandsautomaten.
-
-  * **Non-Blocking-Design:**
-    Neue Funktionen steuern Zeit über `millis()`-Vergleiche statt über `delay()`. Bestehende Ausnahmen: der Schleifentakt `delay(5)` und die blockierende 180°-Wende. Jede blockierende Schleife braucht eine Zeitgrenze und muss die Motoren bei einem Fehler selbst stoppen.
-
------
-
-## 6\. Build-Umgebungen
-
-Das Projekt nutzt `platformio.ini` zur Verwaltung verschiedener Build-Targets:
-
-  * **`env:uno` (Release):**
-
-      * Optimiert für Speicherplatz (`-Os`).
-      * Debug-Logging minimiert.
-
-  * **`env:uno-debug` (Development):**
-
-      * Aktiviertes Serial-Logging (`-DDEBUG`).
-      * Detaillierte Sensorausgaben.
-
-  * **`env:xiao_esp32s3` (Feature-Preview):**
-
-      * Nutzung von C++20-Features.
-      * Erweitertes Memory-Limit für komplexe Algorithmen.
-
------
-
-## 7\. Erweiterungs-Workflow
-
-Beispiel: Neuer Sensor (z. B. IR-Linienfolger) soll hinzugefügt werden.
-
-1.  **Konfiguration:**
-    Pin in `include/Pins.h` definieren.
-
-2.  **HAL:**
-    Treiberklasse in `src/hal/LineSensor.cpp` erstellen
-    (Methoden: `init()`, `read()`).
-
-3.  **Logik:**
-    Algorithmus in `src/logic/LineFollower.cpp` schreiben
-    (Eingabe: Sensorwerte → Ausgabe: Lenkwinkel).
-
-4.  **Integration:**
-    In `main.cpp` instanziieren und in die `loop()` einhängen.
-
------
-
-## 8\. Status
-
-  - **Status:** Active Maintenance
-  - **Phase:** 2.0 (Interaktion) – Arbeit an Wandverfolgung & Cliff Detection.
-  - **Meilenstein:** Phase 1 (Präzision/Odometrie) erfolgreich abgeschlossen (Tag: `v1.4.0`).
-  - **Letztes Update:** 19.12.2026 (Wende mit Zeitgrenze und Fehlersperre)
-
+[Beitragsleitfaden](CONTRIBUTING.md) · [Änderungsprotokoll](CHANGELOG.md) · [SunFounder-Kurs auf Deutsch](https://docs.sunfounder.com/projects/galaxy-rvr/de/latest/)

@@ -19,6 +19,7 @@
  * @dependency HAL::Sensor, HAL::Motor, Logic::DriveAssistant
  */
 
+#include "../experiment_guard.h"
 #include "Config.h"
 #include "hal/Actuator.h"
 #include "hal/Motor.h"
@@ -75,21 +76,28 @@ constexpr float STOP_DISTANCE_CM = 15.0f;
  * der Drehung kippen (`Pitch > 60°`), werden die Motoren sofort abgeschaltet
  * und die Funktion verlassen.
  */
-void performTurn180() {
+void perform_turn_180() {
     Serial.println(F("--- WENDE MANOEVER START (180 Grad) ---"));
     HAL::Motor::stop();
     delay(500);
+    if (!Experiment::check_path() ||
+        HAL::Sensor::get_ultrasonic_distance_cm() >= STOP_DISTANCE_CM)
+        return;
 
     float currentAngle = 0.0f;
-    unsigned long lastTime = millis();
+    const uint32_t turn_start_ms = millis();
+    if (!Experiment::check_turn(turn_start_ms))
+        return;
+    unsigned long lastTime = turn_start_ms;
 
     // Drehung einleiten (Linksherum: Links Rückwärts, Rechts Vorwärts)
-    HAL::Motor::setSpeed(-TURN_SPEED, TURN_SPEED);
+    HAL::Motor::set_pwm(-TURN_SPEED, TURN_SPEED);
 
     // Schleife: Solange drehen, bis 180 Grad erreicht sind
     while (abs(currentAngle) < 180.0f) {
         // 1. Sensoren wach halten (Polling)
-        HAL::Sensor::imuUpdate();
+        if (!Experiment::check_path() || !Experiment::check_turn(turn_start_ms))
+            return;
 
         // 2. Zeit-Delta berechnen
         unsigned long now = millis();
@@ -97,7 +105,7 @@ void performTurn180() {
         lastTime = now;
 
         // 3. Winkel integrieren (Rate * Zeit = Winkeländerung)
-        float rate = HAL::Sensor::getYawRate(); // Einheit: °/s
+        float rate = HAL::Sensor::get_yaw_rate_dps(); // Einheit: °/s
         currentAngle += rate * dt;
 
         // Debug-Ausgabe alle 100ms (Vermeidung von Serial-Spam)
@@ -109,12 +117,6 @@ void performTurn180() {
             Serial.println(F(" / 180 Grad"));
         }
 
-        // @safety Not-Aus bei Kippen
-        if (abs(HAL::Sensor::getPitch()) > 60.0f) {
-            HAL::Motor::stop();
-            Serial.println(F("ABBRUCH: Kippgefahr erkannt!"));
-            return;
-        }
     }
 
     HAL::Motor::stop();
@@ -139,14 +141,9 @@ void setup() {
     Serial.begin(115200);
     Serial.println(F("--- GALAXY RVR: AUTONOMER MODUS + WENDE ---"));
 
-    HAL::Sensor::init();
-    HAL::Motor::init();
-    HAL::Actuator::init();
+    if (!Experiment::begin(50))
+        return;
     Logic::DriveAssistant::init();
-
-    Serial.println(F("IMU: Kalibrierung... (Stillhalten!)"));
-    HAL::Actuator::setCameraAngle(90);
-    HAL::Sensor::imuCalibrate(50); // 50 Samples für Mittelwert
     Serial.println(F("IMU: Bereit."));
 
     Serial.println(F("START IN 3 SEKUNDEN..."));
@@ -161,7 +158,7 @@ void setup() {
  *
  * **Zustandsautomat:**
  * - **Prüfung:** Ultraschall-Distanz messen.
- * - **Fall A (Hindernis):** Aufruf von `performTurn180()`.
+ * - **Fall A (Hindernis):** Aufruf von `perform_turn_180()`.
  * - **Fall B (Frei):** Aufruf von `Logic::DriveAssistant::update()`.
  * - **Global Check:** Batterieüberwachung (5s Intervall) und Neigungsschutz.
  *
@@ -172,10 +169,10 @@ void setup() {
  */
 void loop() {
     // Sensoren immer aktualisieren für frische Daten
-    HAL::Sensor::imuUpdate();
-    HAL::Sensor::ultrasonicUpdate();
+    if (!Experiment::check_path())
+        return;
 
-    float distance = HAL::Sensor::getUltrasonicDistance();
+    float distance = HAL::Sensor::get_ultrasonic_distance_cm();
 
     // --- HINDERNIS-LOGIK ---
     if (distance > 0.1f && distance < STOP_DISTANCE_CM) {
@@ -184,7 +181,7 @@ void loop() {
         Serial.print(distance, 0);
         Serial.println(F(" cm -> START WENDE!"));
 
-        performTurn180();
+        perform_turn_180();
     } else {
         // --- FREIE FAHRT ---
         bool safe = Logic::DriveAssistant::update(CRUISE_SPEED);
@@ -204,7 +201,7 @@ void loop() {
     if (millis() - lastBat > 5000) {
         lastBat = millis();
         Serial.print(F("[Bat] "));
-        Serial.print(HAL::Sensor::getBatteryVoltage());
+        Serial.print(HAL::Sensor::get_battery_voltage_v());
         Serial.println(F(" V"));
     }
 }

@@ -47,12 +47,11 @@ void init();
  * @details
  * Setzt beide Motoren auf positive Drehrichtung mit gleicher PWM-Rate.
  *
- * @param speed
- * Geschwindigkeit (0–255).
+ * @param pwm_magnitude PWM-Betrag für beide Seiten von 0 bis 255.
  * @note Bei niedrigen Werten (<60) reicht das Drehmoment oft nicht aus,
  * um die Haftreibung zu überwinden (Deadband).
  */
-void moveForward(uint8_t speed);
+void move_forward(uint8_t pwm_magnitude);
 
 /**
  * @brief Ungeregeltes Rückwärtsfahren.
@@ -60,9 +59,9 @@ void moveForward(uint8_t speed);
  * @details
  * Setzt beide Motoren auf negative Drehrichtung (invertiert).
  *
- * @param speed Geschwindigkeit (0–255).
+ * @param pwm_magnitude PWM-Betrag für beide Seiten von 0 bis 255.
  */
-void moveBackward(uint8_t speed);
+void move_backward(uint8_t pwm_magnitude);
 
 /**
  * @brief Pivot-Turn (Tellerwende) nach Links.
@@ -71,9 +70,9 @@ void moveBackward(uint8_t speed);
  * Dreht den Roboter auf der Stelle gegen den Uhrzeigersinn.
  * Kinematik: Links rückwärts / Rechts vorwärts.
  *
- * @param speed Drehgeschwindigkeit (0–255).
+ * @param pwm_magnitude PWM-Betrag für beide Seiten von 0 bis 255.
  */
-void turnLeft(uint8_t speed);
+void turn_left(uint8_t pwm_magnitude);
 
 /**
  * @brief Pivot-Turn (Tellerwende) nach Rechts.
@@ -82,17 +81,13 @@ void turnLeft(uint8_t speed);
  * Dreht den Roboter auf der Stelle im Uhrzeigersinn.
  * Kinematik: Links vorwärts / Rechts rückwärts.
  *
- * @param speed Drehgeschwindigkeit (0–255).
+ * @param pwm_magnitude PWM-Betrag für beide Seiten von 0 bis 255.
  */
-void turnRight(uint8_t speed);
+void turn_right(uint8_t pwm_magnitude);
 
 /**
- * @brief Sofortiger Stopp (Hard Stop).
- *
- * @details
- * Setzt PWM auf 0. Das physikalische Verhalten (Rollen vs. Bremsen)
- * hängt vom Motortreiber (Decay Mode) ab.
+ * @brief Setzt die PWM-Befehle beider Motorgruppen auf null. Der Rover kann ausrollen.
  */
-void stopMove();
+void stop_move();
 
 } // namespace Logic::Motion

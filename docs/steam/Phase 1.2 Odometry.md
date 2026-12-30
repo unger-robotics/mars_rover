@@ -116,7 +116,7 @@ private:
 2.  Hochladen.
 3.  Noch einmal testen.
 
-Jetzt solltest du im Bereich von ± 1-2 cm landen. Das ist für "Dead Reckoning" (ohne Encoder\!) ein hervorragender Wert. Wenn das passt, können wir die Test-Schleife in der `main.cpp` rauswerfen und die echte Logik (Missionen) einbauen.
+Der aktuelle [Header](../../src/logic/Odometry.h) enthält die Korrektur bereits. Eine Genauigkeit von ±1 bis 2 cm ist durch die Rechnung allein nicht belegt. Zur Überprüfung dient [MR-03](../projekt/GalaxyRVR-Praxis.md).
 
 ---
 

@@ -8,6 +8,30 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/en/1
 
 ## [Unreleased]
 
+### Fahrprofile und historische Beispiele am 30.12.2026
+
+- XIAO Release und Debug mit gemeinsamer Fahrlogik, LEDC, Wire und separater Pinbelegung gebaut. F4 sperrt bei gemeldeten PWM-Fehlern.
+- 22 übergangene Sensorergebnisse und zwei Formatwarnungen behoben. Die IR-Diagnose des Uno ist implementiert. Alle elf Beispiele linken einzeln.
+- [Prüfprotokoll](docs/projekt/README.md) mit 95 lokalen Testläufen und [Anforderungsauftrag V0.1](docs/projekt/Anforderungsauftrag-V0.1.md) für das geplante eigene Dashboard ergänzt. Keine Geräteabnahme.
+
+### Konventionen am 30.12.2026
+
+- 36 Bezeichner in der Firmware umbenannt und die Aufrufe in Tests, Beispielen und Lektionen angepasst. Externe Sketches benötigen die [neuen Namen](docs/projekt/README.md).
+- Die öffentlichen Schnittstellen sind am Header dokumentiert. Alle 22 Doxygen-Warnungen sind behoben. `make konventionen` besteht mit unveränderten Regeln.
+- Vier zusätzliche Tests für PID, Odometrie, PWM und Fahrtrichtung erhöhen die Zahl der Rechnertests auf 27. Die Uno-HEX-Dateien für Release und Debug sind vor und nach der Umbenennung jeweils identisch.
+
+### Sensorfehler am 30.12.2026
+
+- F1 bis F3 sperren den Antrieb bis zum Reset. Die Firmware prüft die MPU6050 einschließlich vollständiger I²C-Pakete. Fehlende und unplausible Ultraschallechos verwerfen den gespeicherten Abstand.
+- Vor und während der Wende prüft die Firmware die Sensoren erneut. Die Hauptschleife verwendet die Geschwindigkeiten und Abstandsgrenze aus `Config.h`.
+- Zum Abschluss der Fehlerkorrektur bestanden 23 Rechnertests bis zur SoftPWM-Schnittstelle. `make fehlerfaelle` wiederholt F1 bis F3. [Prüfprotokoll](docs/projekt/README.md)
+
+### Projektprüfung am 29.12.2026
+
+- Elf Einzelprogramme aus `test/` nach [examples](examples/README.md) sortiert. Sechs Board- und Sensorbeispiele lassen sich separat bauen. Die bisherigen Fahrversuche bleiben als Referenz erhalten.
+- [Rechnertests](test/host/rover_test.cpp), [Praxisheft](docs/projekt/GalaxyRVR-Praxis.md), [Messvorlage](messungen/README.md) und den [Abgleich der vier Leitfäden](docs/projekt/README.md) ergänzt.
+- Pinangaben und Roadmap an den aktuellen Stand angepasst. Die Fahrfirmware bleibt unverändert. Das Prüfprotokoll beschreibt drei offene Fehlerreaktionen und die Build-Probleme beider XIAO-Fahrprofile.
+
 ### 🩹 Behoben (Fixed)
 
 * **Wende ohne Zeitgrenze:** `performTurn180()` drehte bei ausbleibender Gierrate (blockierte Räder, IMU-Ausfall) unbegrenzt weiter. Die Drehphase wird jetzt auf Höchstdauer (`Config::TurnTimeoutMs`), Drehfortschritt (`Config::TurnMinProgressDeg` innerhalb von `Config::TurnStallTimeoutMs`) und gültige Messwerte überwacht.

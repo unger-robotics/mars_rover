@@ -1,6 +1,6 @@
 # Technische Spezifikation: Galaxy RVR System
 
-Dieser Überblick fasst die technischen Daten der Hardware-Komponenten sowie die Logik der Pin-Belegung des Galaxy-RVR-Systems zusammen.
+**Abgleich vom 29.12.2026** · [Pinbelegung der Firmware](../../include/Pins.h) und [offene Hardwareprüfungen](../projekt/README.md). Die Seitenangabe im [Shield-Handbuch](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_galaxy_shield.html) widerspricht der [Fahrlektion](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/arduino/lesson5_car_move.html). Die folgende Tabelle nennt die Zuordnung im Code. Vor der Fahrt am konkreten Fahrzeug bestätigen.
 
 ---
 
@@ -56,7 +56,7 @@ Die Kernkomponenten sind nach ihrer funktionalen Rolle im System gegliedert.
 
 - Typ: Infrarot-Reflexionssensor, je ein Modul links/rechts.
 - Ausgang: digitales Signal (LOW/HIGH).
-- Anwendung: Nahbereichs-Hindernisse und Absturzsicherung an der Fahrzeugkante.
+- Anwendung: Hindernisse im Nahbereich. Die frontale Montage ist kein Nachweis einer Absturzsicherung.
 
 ---
 
@@ -65,19 +65,19 @@ Die Kernkomponenten sind nach ihrer funktionalen Rolle im System gegliedert.
 **TT-Getriebemotoren (6WD)**
 
 - Anzahl: $6$ DC-Getriebemotoren.
-- Übersetzung: $i \approx 1:48$
-- Betriebsspannung: $3\,\mathrm{V} \dots 6\,\mathrm{V}$
+- Übersetzung laut [SunFounder TT Motor](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_tt_motor_xh.html) 1:120.
+- Der Hersteller nennt 3 V DC für den Motor.
 - Besonderheit: Open-Loop-Antrieb ohne Encoder (Geschwindigkeit wird über PWM „geschätzt“).
 
 **Kamera-Servo**
 
 - Typ: Micro-Servo (SG90-Baugröße).
 - Stellbereich: typischerweise $0^\circ \dots 180^\circ$ (abhängig von Bibliothek).
-- Funktion: Tilt-Mechanismus für Kamera/SONAR-Einheit.
+- Funktion: Vertikale Neigung der Kamera.
 
 **RGB-LED-Streifen**
 
-- Typ: adressierbare RGB-LED-Streifen (an drei Pins B/R/G geführt).
+- [RGB-Streifen](RGB-LED-Streifen.md) mit drei gemeinsamen Farbkanälen B/R/G.
 - Anzahl: zwei Anschlussbuchsen auf dem Shield (elektrisch parallel).
 - Anwendung: Unterbodenbeleuchtung und Statusanzeigen.
 
@@ -168,7 +168,9 @@ Hinweis: Da Trig und Echo denselben Pin verwenden, muss die Software den Pin ums
 
 ---
 
-### 3.2 CAMERA – ZH1.5-5P (ESP32-CAM-Adapter)
+### 3.2 CAMERA · ESP32-CAM-Adapter
+
+Die Tabelle entspricht der fünfpoligen Zeichnung. Das Shield-Handbuch nennt in der Portliste 5P und im Detailabschnitt 7P. Stecker und Revision vor einer Änderung am Fahrzeug prüfen.
 
 | Pin | Signal | Arduino-Pin |
 | :-- | :----- | :---------- |
@@ -222,7 +224,7 @@ Beide Buchsen sind elektrisch parallel; es können zwei Streifen mit identischer
 
 Pro Motor:
 
-- 2 Leitungen zum DC-Motor, Richtung und Bremsen werden durch das Ansteuern von D2/D3 bzw. D4/D5 bestimmt (z.\,B. über `analogWrite`/`digitalWrite`).
+- 2 Leitungen zum DC-Motor, Richtung und Bremsen werden durch das Ansteuern von D2/D3 bzw. D4/D5 bestimmt (in diesem Projekt über SoftPWM).
 
 ---
 
@@ -251,7 +253,9 @@ Servo-Farbzuordnung:
 
 ## 4. Architektur-Zusammenfassung
 
-### 4.1 Signalfluss
+### 4.1 Signalfluss mit passender Herstellerfirmware
+
+Das eigene [Fahrprogramm](../../src/main.cpp) enthält keinen entsprechenden Befehlsempfänger.
 
 1. Die SunFounder-App oder Weboberfläche sendet Fahr- und Kamera-Befehle per WLAN an die **ESP32-CAM**.
 2. Die ESP32-CAM dekodiert diese Befehle und gibt sie über UART (D0/D1) an den **Arduino R3** weiter.

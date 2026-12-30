@@ -12,7 +12,7 @@
  * @safety     Sicherstellen, dass der Arbeitsbereich (Radius 0.5m) frei ist.
  */
 
-#include "Motion.h" // Hardware Abstraction Layer (HAL) für Motortreiber
+#include "logic/Motion.h"
 #include <Arduino.h>
 
 // --- Konfiguration & Konstanten ---
@@ -89,7 +89,7 @@ void loop() {
     // ---------------------------------------------------------
     case State::Start:
         Serial.println("[STATE] Start -> Forward");
-        Logic::Motion::moveForward(kSpeed); // Aktorik aktivieren
+        Logic::Motion::move_forward(kSpeed); // Aktorik aktivieren
 
         // Zustandsübergang
         lastStateChange = now;
@@ -100,7 +100,7 @@ void loop() {
         // Bedingung: Bewegungsdauer abgelaufen
         if (timeInState > kDurationMove) {
             Serial.println("[STATE] Forward -> Pause");
-            Logic::Motion::stopMove(); // Wichtig: Aktoren explizit stoppen
+            Logic::Motion::stop_move(); // Wichtig: Aktoren explizit stoppen
 
             lastStateChange = now;
             currentState = State::Pause1;
@@ -114,7 +114,7 @@ void loop() {
         // Nutzung der Konstante kPauseDuration statt "Magic Number" 1000
         if (timeInState > kPauseDuration) {
             Serial.println("[STATE] Pause -> Backward");
-            Logic::Motion::moveBackward(kSpeed);
+            Logic::Motion::move_backward(kSpeed);
 
             lastStateChange = now;
             currentState = State::Backward;
@@ -124,7 +124,7 @@ void loop() {
     case State::Backward:
         if (timeInState > kDurationMove) {
             Serial.println("[STATE] Backward -> Pause");
-            Logic::Motion::stopMove();
+            Logic::Motion::stop_move();
 
             lastStateChange = now;
             currentState = State::Pause2;
@@ -138,7 +138,7 @@ void loop() {
         if (timeInState > kPauseDuration) {
             Serial.println("[STATE] Pause -> Turn Left");
             // Differenzialantrieb: Linke Seite zurück, rechte Seite vor
-            Logic::Motion::turnLeft(kSpeed);
+            Logic::Motion::turn_left(kSpeed);
 
             lastStateChange = now;
             currentState = State::Left;
@@ -148,7 +148,7 @@ void loop() {
     case State::Left:
         if (timeInState > kDurationMove) {
             Serial.println("[STATE] Turn Left -> Pause");
-            Logic::Motion::stopMove();
+            Logic::Motion::stop_move();
 
             lastStateChange = now;
             currentState = State::Pause3;
@@ -158,7 +158,7 @@ void loop() {
     case State::Pause3:
         if (timeInState > kPauseDuration) {
             Serial.println("[STATE] Pause -> Turn Right");
-            Logic::Motion::turnRight(kSpeed);
+            Logic::Motion::turn_right(kSpeed);
 
             lastStateChange = now;
             currentState = State::Right;
@@ -168,7 +168,7 @@ void loop() {
     case State::Right:
         if (timeInState > kDurationMove) {
             Serial.println("[STATE] Sequence Complete -> Standby");
-            Logic::Motion::stopMove(); // Sicherer Zustand
+            Logic::Motion::stop_move(); // Sicherer Zustand
 
             lastStateChange = now;
             currentState = State::Finished;

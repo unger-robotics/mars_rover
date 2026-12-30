@@ -7,10 +7,8 @@
  * direkt zum Fahrwerk gehören.
  *
  * Architektur-Einordnung & Didaktik:
- * - **Abstraction Layer:** Der Aufrufer muss nicht wissen, dass der Servo
- * an Pin 6 hängt oder dass die LEDs via SoftPWM gesteuert werden.
- * - **Safety Layer:** Die Funktion `setCameraAngle` verhindert mechanische
- * Schäden durch Software-Limits ("Clamping").
+ * - Die Pinbelegung hängt vom Board ab. RGB ist nur am Uno belegt.
+ * - Die Funktion `set_camera_angle_deg` begrenzt den Sollwinkel in der Software.
  *
  * @author     Jan Unger
  * @version    1.0.2
@@ -28,30 +26,33 @@ namespace HAL::Actuator {
  * @brief Initialisiert Servo und LED-Treiber.
  *
  * @details
- * - Startet SoftPWM.
+ * - Uno mit SoftPWM und Servo, XIAO mit LEDC.
  * - Fährt den Servo in Neutralposition (90°).
- * - Schaltet alle LEDs aus.
+ * - Schaltet am Uno alle RGB-Kanäle aus.
  *
  * @pre Muss im setup() aufgerufen werden.
  */
 void init();
 
 /**
- * @brief Bewegt die Kamera sicher auf einen Winkel.
- *
- * @details
- * Implementiert "Clamping" (Sättigung):
- * Ein angeforderter Winkel von 0° oder 180° wird intern auf den
- * mechanisch sicheren Bereich (z.B. 20° - 140°) begrenzt.
- *
- * @param angleDeg Zielwinkel in Grad (0-180).
+ * @brief Prüft die Initialisierung des Servotreibers.
+ * @return false bei fehlender Zuordnung oder einem LEDC-Schreibfehler.
  */
-void setCameraAngle(int angleDeg);
+[[nodiscard]] bool is_ready();
+
+/**
+ * @brief Setzt den Sollwinkel für die Kameraneigung ohne Positionsrückmeldung.
+ * @param angle_deg Winkel in Grad am Servo, 90° entspricht der Startstellung.
+ * @details Die Software begrenzt den Befehl auf 20° bis einschließlich 140°.
+ * Am XIAO entsprechen 90° einem 1,5-ms-Impuls bei 50 Hz.
+ */
+void set_camera_angle_deg(int angle_deg);
 
 // ----------------------------------------------------------------------
 // DIAGNOSE-FUNKTIONEN (Nicht-blockierend)
 // ----------------------------------------------------------------------
 
+#if !defined(ARDUINO_XIAO_ESP32S3)
 /**
  * @brief Testet die RGB-LEDs (Rot -> Grün -> Blau).
  *
@@ -62,7 +63,8 @@ void setCameraAngle(int angleDeg);
  * @note Muss zyklisch (z.B. in loop) aufgerufen werden, damit der
  * Wechsel stattfindet.
  */
-void rgbTest();
+void rgb_test();
+#endif
 
 /**
  * @brief Testet den Servo (Langsamer Sweep).
@@ -73,6 +75,6 @@ void rgbTest();
  *
  * @note Dient der Prüfung, ob der Servo mechanisch frei läuft.
  */
-void servoTest();
+void servo_test();
 
 } // namespace HAL::Actuator

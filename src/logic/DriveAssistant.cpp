@@ -41,7 +41,7 @@ namespace Logic::DriveAssistant {
  * - $K_d = 0.0$: Deaktiviert, um Rauschverstärkung ("Derivative Kick") bei
  * Vibrationen zu meiden.
  */
-static Logic::PidController yawPid(0.6f, 0.0f, 0.0f);
+static Logic::PidController yaw_pid(0.6f, 0.0f, 0.0f);
 
 /**
  * @brief   Schwellenwert für Signal-Rausch-Unterdrückung.
@@ -71,8 +71,8 @@ constexpr float DEADZONE_DPS = 0.3f;
 constexpr int BIAS_TRIM = 5;
 
 /**
- * @brief   Sicherheits-Grenzwert für die Neigung.
- * @safety  Verhindert Überschläge bei Rampenfahrten.
+ * @brief   Grenze für den Betrag der Längsneigung in Grad während der Geradeausfahrt.
+ * @safety  Oberhalb der Grenze muss der Aufrufer den Antrieb stoppen.
  */
 constexpr float MAX_PITCH_DEG = 45.0f;
 
@@ -80,54 +80,55 @@ constexpr float MAX_PITCH_DEG = 45.0f;
 // 2. INTERNE ZUSTANDSVARIABLEN
 // ==========================================================================
 
-static unsigned long lastTime = 0; // Zeitstempel für Delta-t Berechnung
+/// Zeitstempel in ms seit dem Start, zuletzt in init() oder update() erfasst.
+static unsigned long last_update_ms = 0;
 
 // ==========================================================================
 // 3. IMPLEMENTIERUNG
 // ==========================================================================
 
 void init() {
-    yawPid.reset();
-    lastTime = millis();
+    yaw_pid.reset();
+    last_update_ms = millis();
 }
 
-bool update(uint8_t baseSpeed) {
-    unsigned long now = millis();
+bool update(uint8_t base_pwm) {
+    unsigned long now_ms = millis();
 
     // A. Zeitbasis (Delta t) berechnen
     // Nötig für korrekte physikalische Einheiten im Regler (falls I/D genutzt).
-    float dt = (now - lastTime) / 1000.0f;
-    lastTime = now;
+    float dt_s = (now_ms - last_update_ms) / 1000.0f;
+    last_update_ms = now_ms;
 
     // Schutz gegen Zeitsprünge (z.B. bei Debugging-Pausen)
-    if (dt > 0.1f || dt <= 0.0f) {
-        dt = 0.0f;
+    if (dt_s > 0.1f || dt_s <= 0.0f) {
+        dt_s = 0.0f;
     }
 
     // B. Sensor-Fusion Abfrage
-    float pitch = HAL::Sensor::getPitch();
-    float yawRate = HAL::Sensor::getYawRate();
+    float pitch_deg = HAL::Sensor::get_pitch_deg();
+    float yaw_rate_dps = HAL::Sensor::get_yaw_rate_dps();
 
     // C. Sicherheits-Check (Safety Layer)
-    if (abs(pitch) > MAX_PITCH_DEG) {
+    if (abs(pitch_deg) > MAX_PITCH_DEG) {
         // Rückgabe false signalisiert der Main-Loop: "Unsicherer Zustand!"
         return false;
     }
 
     // D. Regelungs-Logik
-    float correction = 0.0f;
+    float correction_pwm = 0.0f;
 
     // Deadzone-Filterung: Nur regeln, wenn Bewegung > Rauschen
-    if (abs(yawRate) > DEADZONE_DPS) {
+    if (abs(yaw_rate_dps) > DEADZONE_DPS) {
         // Sollwert: 0.0°/s (Keine Drehung)
-        // Istwert:  yawRate (Aktuelle Drehung)
-        correction = yawPid.compute(0.0f, yawRate, dt);
+        // Istwert:  yaw_rate_dps (Aktuelle Drehung)
+        correction_pwm = yaw_pid.compute(0.0f, yaw_rate_dps, dt_s);
     } else {
         // WICHTIG: Reset im Ruhezustand
         // Verhindert, dass der Regler "Geisterfehler" aus der Vergangenheit
         // speichert, wenn der Rover eigentlich geradeaus fährt.
-        yawPid.reset();
-        correction = 0.0f;
+        yaw_pid.reset();
+        correction_pwm = 0.0f;
     }
 
     // E. Aktuator-Mixing (Output Stage)
@@ -137,30 +138,30 @@ bool update(uint8_t baseSpeed) {
     // Bias-Logik: Ein positiver BIAS_TRIM (5) bedeutet, wir wollen nach LINKS
     // korrigieren. Dafür muss Rechts schneller (+) und Links langsamer (-)
     // werden.
-    int speedL =
-        static_cast<int>(baseSpeed) - static_cast<int>(correction) - BIAS_TRIM;
-    int speedR =
-        static_cast<int>(baseSpeed) + static_cast<int>(correction) + BIAS_TRIM;
+    int left_pwm =
+        static_cast<int>(base_pwm) - static_cast<int>(correction_pwm) - BIAS_TRIM;
+    int right_pwm =
+        static_cast<int>(base_pwm) + static_cast<int>(correction_pwm) + BIAS_TRIM;
 
     // Hardware-Schutz: Werte auf zulässigen PWM-Bereich begrenzen
-    speedL = constrain(speedL, -255, 255);
-    speedR = constrain(speedR, -255, 255);
+    left_pwm = constrain(left_pwm, -255, 255);
+    right_pwm = constrain(right_pwm, -255, 255);
 
-    HAL::Motor::setSpeed(speedL, speedR);
+    HAL::Motor::set_pwm(left_pwm, right_pwm);
 
     // F. Telemetrie (Debug)
     // Ausgabe auf 5Hz limitiert, um den Bus nicht zu fluten
-    static unsigned long lastDebug = 0;
-    if (now - lastDebug > 200) {
-        lastDebug = now;
+    static unsigned long last_debug_ms = 0;
+    if (now_ms - last_debug_ms > 200) {
+        last_debug_ms = now_ms;
         Serial.print(F("Gier:"));
-        Serial.print(yawRate, 2);
+        Serial.print(yaw_rate_dps, 2);
         Serial.print(F(" | Bias:"));
         Serial.print(BIAS_TRIM);
         Serial.print(F(" -> L:"));
-        Serial.print(speedL);
+        Serial.print(left_pwm);
         Serial.print(F(" R:"));
-        Serial.println(speedR);
+        Serial.println(right_pwm);
     }
 
     return true; // System stabil

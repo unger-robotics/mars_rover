@@ -6,16 +6,12 @@
  * Dieses Modul bündelt alle Sensoren.
  *
  * Architektur-Einordnung & Didaktik:
- * - **Polling-Prinzip:** Funktionen wie `ultrasonicUpdate()` müssen zyklisch
+ * - **Polling-Prinzip:** Funktionen wie `ultrasonic_update()` müssen zyklisch
  * gerufen werden. Sie "holen" die Daten und speichern sie zwischen.
- * - **Getter-Prinzip:** Funktionen wie `getUltrasonicDistance()` liefern
- * sofort den letzten bekannten Wert, ohne Zeit zu verbrauchen.
- * -> Das entkoppelt die langsame Physik (Schallgeschwindigkeit) von der
- * schnellen Entscheidungslogik.
+ * - Für die Fahrt zuerst den Status der Aktualisierung prüfen. Bei einem
+ * Fehler darf kein früherer Messwert die Fahrt freigeben (F1 bis F3).
  *
  * @author     Jan Unger
- * @version    1.1.0
- * @date       2025-11-25
  */
 
 #pragma once
@@ -29,81 +25,94 @@ namespace HAL::Sensor {
 // ==========================================================================
 
 /**
- * @brief Startet alle Sensoren.
+ * @brief Initialisiert die Sensoren und verwirft Echostatus und IMU-Freigabe.
  *
  * @details
  * - IMU: Verbindungstest und Wake-Up.
- * - IR: Pins auf INPUT.
- * - Ultraschall: Pins vorbereiten.
+ * - IR am Uno auf INPUT schalten.
+ * - Ultraschall: Erst beim ersten Ping die Datenleitung umschalten.
  *
- * @pre Muss einmalig im setup() gerufen werden.
+ * @pre Einmal im setup() bei gestoppten Motoren aufrufen.
+ * @return true bei bestätigter MPU6050. Bei false Fahrt sperren (F1).
  */
-void init();
+[[nodiscard]] bool init();
 
 // ==========================================================================
 // 2. ULTRASCHALL (Distanz)
 // ==========================================================================
 
-/**
- * @brief Führt eine Messung durch (Zeitintensiv!).
- *
- * @details
- * Sendet Ping und wartet auf Echo.
- * ACHTUNG: Ist nicht-blockierend implementiert (misst nur alle 100ms),
- * aber wenn gemessen wird, wartet die CPU kurz auf das Echo (µs-Bereich).
- *
- * @note Zyklisch aufrufen!
- */
-void ultrasonicUpdate();
+/// Ergebnis des letzten Messversuchs am Frontsensor.
+enum class EchoStatus : uint8_t {
+    Unmeasured, ///< Noch kein Ping seit dem Start.
+    Valid,      ///< Echo innerhalb der Prüfgrenzen.
+    NoEcho,     ///< Keine vollständige Pulsdauer (F2).
+    OutOfRange, ///< Pulsdauer außerhalb des gültigen Bereichs (F3).
+};
 
 /**
- * @brief Liefert den letzten Messwert sofort zurück.
- *
- * @return Distanz in cm (oder 999.0 wenn nichts erkannt).
+ * @brief Aktualisiert die Frontmessung beim ersten Aufruf und ab 100 ms Abstand.
+ * @param now_ms Beginn des Abfragezyklus in ms laut millis().
+ * @return Status des letzten Versuchs. Unter 100 ms bleibt er unverändert.
+ * @details Ein Ping wartet mit einem Zeitlimit von 18 000 µs auf ein Echo.
+ * Gültig sind positive Dauern bis einschließlich dieses Limits, die eine
+ * Distanz größer als 2 cm und kleiner als 400 cm ergeben.
+ * @safety Nur Valid erlaubt eine Fahrentscheidung. Jeder Fehlversuch
+ * verwirft den vorherigen Abstand und verlangt einen gesperrten Stopp.
  */
-float getUltrasonicDistance();
+[[nodiscard]] EchoStatus ultrasonic_update(uint32_t now_ms = millis());
 
 /**
- * @brief Debug-Funktion: Gibt Werte auf Serial aus.
+ * @brief Liest den Speicher des letzten Ultraschallversuchs ohne neue Messung.
+ * @return Abstand von der Sensorfront in cm oder NaN bei fehlendem oder
+ * ungültigem Echo. Für die Fahrt vorher im selben Zyklus ultrasonic_update prüfen.
  */
-void ultrasonicTest();
+float get_ultrasonic_distance_cm();
+
+/**
+ * @brief Fragt den Frontsensor ab und meldet Statuswechsel oder Änderungen über 2 cm.
+ */
+void ultrasonic_test();
 
 // ==========================================================================
 // 3. INFRAROT (Hindernis/Abgrund)
 // ==========================================================================
 
+#if !defined(ARDUINO_XIAO_ESP32S3)
 /**
- * @brief Linker IR-Sensor (Digital).
- * @return true = Hindernis erkannt / Boden reflektiert.
+ * @brief Fragt den linken IR-Eingang am Uno ab.
+ * @return true bei LOW, abhängig von Reflexion und Schaltschwelle.
  */
-bool irLeftBlocked();
+bool is_left_ir_blocked();
 
 /**
- * @brief Rechter IR-Sensor (Digital).
- * @return true = Hindernis erkannt / Boden reflektiert.
+ * @brief Fragt den rechten IR-Eingang am Uno ab.
+ * @return true bei LOW, abhängig von Reflexion und Schaltschwelle.
  */
-bool irRightBlocked();
+bool is_right_ir_blocked();
 
 /**
- * @brief Debug-Funktion: Zeigt IR-Status live an.
+ * @brief Gibt am Uno höchstens alle 200 ms beide IR-Zustände seriell aus.
  */
-void irTest();
+void ir_test();
+#endif
 
 // ==========================================================================
 // 4. BATTERIE (Energie)
 // ==========================================================================
 
 /**
- * @brief Misst die Akkuspannung.
- * @return Spannung in Volt (z.B. 7.4).
+ * @brief Liest die geteilte Akkuspannung am ADC.
+ * @return Akkuspannung in Volt. Uno mit 5 V Referenz und halber Spannung an A3,
+ * XIAO mit einem Drittel der Spannung an A0 und Messwert in Millivolt.
+ * @pre Den Spannungsteiler und den ADC-Bereich am jeweiligen Aufbau prüfen.
  */
-float getBatteryVoltage();
+float get_battery_voltage_v();
 
 /**
- * @brief Berechnet den Füllstand.
- * @return 0-100 Prozent.
+ * @brief Schätzt den Ladezustand aus einer neuen Spannungsmessung.
+ * @return 0 bis 100 Prozent, linear zwischen 6,6 V und 8,4 V, außen begrenzt.
  */
-uint8_t getBatteryPercentage();
+uint8_t get_battery_percent();
 
 // ==========================================================================
 // 5. IMU (Lage & Bewegung)
@@ -112,48 +121,47 @@ uint8_t getBatteryPercentage();
 /**
  * @brief Kalibriert die Nullpunkte (Offsets).
  *
- * @details
- * Der Rover muss 1-2 Sekunden absolut still stehen.
- * Berechnet den Durchschnittswert des Rauschens und speichert ihn als
- * Nullpunkt.
- *
- * @param samples Anzahl der Messungen (Standard: 500).
+ * @pre Der Rover steht während der gesamten Kalibrierung still.
+ * @param samples Anzahl vollständiger IMU-Pakete, mindestens 1.
+ * @return true nach vollständiger Kalibrierung. Fehlende IMU, null
+ * Messungen oder ein I²C-Fehler sperren die Verwendung der IMU (F1).
  */
-void imuCalibrate(uint16_t samples = 500);
+[[nodiscard]] bool imu_calibrate(uint16_t samples = 500);
 
 /**
  * @brief Liest Sensoren, filtert Rauschen und berechnet Winkel.
  *
- * @details
- * Hier läuft der Komplementärfilter (Sensor Fusion).
- * Muss so oft wie möglich (mind. 50Hz) gerufen werden, damit das
- * Integral (Winkel aus Rate) präzise bleibt.
+ * @return true bei kalibrierter IMU, vollständigem 14-Byte-Paket und
+ * endlichen Winkeln in Grad sowie endlicher Gierrate in Grad pro Sekunde.
+ * @safety Bei false keine gespeicherten Werte weiterverwenden. Auch
+ * während einer Wende sofort stoppen und die Fahrt sperren.
  */
-void imuUpdate();
-
-// --- Getter (Liefern gefilterte Werte) ---
+[[nodiscard]] bool imu_update();
 
 /**
- * @brief Neigung nach Vorne/Hinten (Pitch).
- * @return Grad (Positiv = Nase hoch).
+ * @brief Liest die gespeicherte Längsneigung.
+ * @pre imu_update() war im aktuellen Zyklus erfolgreich.
+ * @return Winkel in Grad, positiv bei angehobener Front.
  */
-float getPitch();
+float get_pitch_deg();
 
 /**
- * @brief Neigung zur Seite (Roll).
- * @return Grad.
+ * @brief Liest die gespeicherte Querneigung.
+ * @pre imu_update() war im aktuellen Zyklus erfolgreich.
+ * @return Rollwinkel um die Längsachse in Grad.
  */
-float getRoll();
+float get_roll_deg();
 
 /**
- * @brief Drehgeschwindigkeit um die Hochachse (Gierrate).
- * @return Grad pro Sekunde (°/s).
+ * @brief Liest die gespeicherte Gierrate um die Hochachse des Rovers.
+ * @pre imu_update() war im aktuellen Zyklus erfolgreich.
+ * @return Grad pro Sekunde mit gegenüber der Sensorachse Z umgekehrtem Vorzeichen.
  */
-float getYawRate();
+float get_yaw_rate_dps();
 
 /**
- * @brief Debug-Funktion: Zeigt Lage-Daten live an.
+ * @brief Aktualisiert die IMU und gibt bei Erfolg periodisch Winkel und Gierrate aus.
  */
-void imuTest();
+void imu_test();
 
 } // namespace HAL::Sensor

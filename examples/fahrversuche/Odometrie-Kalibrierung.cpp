@@ -4,6 +4,7 @@
  * @details Testet Odometrie (50cm) und Gyro (90°) im Zusammenspiel.
  */
 
+#include "../experiment_guard.h"
 #include "Config.h"
 #include "hal/Actuator.h"
 #include "hal/Motor.h"
@@ -18,7 +19,6 @@
 
 constexpr uint8_t CRUISE_SPEED = 100;
 constexpr uint8_t TURN_SPEED = 80;
-constexpr float STOP_DISTANCE_CM = 15.0f;
 
 // Seitenlänge des Quadrats
 constexpr float SIDE_LENGTH_CM = 50.0f;
@@ -54,30 +54,36 @@ float startY = 0.0f;
 // HELPER
 // ==========================================================================
 
-void performTurn(float targetAngleDeg) {
+void perform_turn(float targetAngleDeg) {
     Serial.print(F(">>> DREHUNG: "));
     Serial.println(targetAngleDeg);
     HAL::Motor::stop();
     delay(500);
+    if (!Experiment::check_imu())
+        return;
 
     float currentAngle = 0.0f;
-    unsigned long lastTime = millis();
+    const uint32_t turn_start_ms = millis();
+    if (!Experiment::check_turn(turn_start_ms))
+        return;
+    unsigned long lastTime = turn_start_ms;
 
-    HAL::Motor::setSpeed(-TURN_SPEED, TURN_SPEED); // Links drehen
+    HAL::Motor::set_pwm(-TURN_SPEED, TURN_SPEED); // Links drehen
 
     while (abs(currentAngle) < (targetAngleDeg - TURN_INERTIA_DEG)) {
-        HAL::Sensor::imuUpdate();
+        if (!Experiment::check_imu() || !Experiment::check_turn(turn_start_ms))
+            return;
         unsigned long now = millis();
         float dt = (now - lastTime) / 1000.0f;
         lastTime = now;
 
-        float rate = HAL::Sensor::getYawRate();
+        float rate = HAL::Sensor::get_yaw_rate_dps();
         currentAngle += rate * dt;
 
         if (abs(rate) > 0.3f)
             globalYawAngle += rate * dt;
 
-        odometry.update(globalYawAngle, dt, HAL::Sensor::getBatteryVoltage(),
+        odometry.update(globalYawAngle, dt, HAL::Sensor::get_battery_voltage_v(),
                         false);
     }
     HAL::Motor::stop();
@@ -85,14 +91,14 @@ void performTurn(float targetAngleDeg) {
     Logic::DriveAssistant::init();
 
     // Startpunkt für das nächste Segment neu setzen
-    startX = odometry.getX();
-    startY = odometry.getY();
+    startX = odometry.get_x_cm();
+    startY = odometry.get_y_cm();
 }
 
 // Berechnet Distanz seit Start des aktuellen Segments (Pythagoras)
-float getDistanceDriven() {
-    float dx = odometry.getX() - startX;
-    float dy = odometry.getY() - startY;
+float get_distance_driven_cm() {
+    float dx = odometry.get_x_cm() - startX;
+    float dy = odometry.get_y_cm() - startY;
     return sqrt(dx * dx + dy * dy);
 }
 
@@ -105,21 +111,16 @@ void setup() {
     delay(1000);
     Serial.println(F("=== MISSION: QUADRAT FAHREN ==="));
 
-    HAL::Sensor::init();
-    HAL::Motor::init();
-    HAL::Actuator::init();
+    if (!Experiment::begin(100))
+        return;
     Logic::DriveAssistant::init();
     odometry.reset();
-
-    Serial.println(F("IMU: Kalibrierung..."));
-    HAL::Actuator::setCameraAngle(90);
-    HAL::Sensor::imuCalibrate(100);
 
     Serial.println(F("--> START in 3 Sekunden..."));
     delay(3000);
 
-    startX = odometry.getX();
-    startY = odometry.getY();
+    startX = odometry.get_x_cm();
+    startY = odometry.get_y_cm();
 }
 
 void loop() {
@@ -131,15 +132,16 @@ void loop() {
     if (dt > 0.1f)
         dt = 0.0f;
 
-    HAL::Sensor::imuUpdate();
-    float yawRate = HAL::Sensor::getYawRate();
+    if (!Experiment::check_imu())
+        return;
+    float yawRate = HAL::Sensor::get_yaw_rate_dps();
     if (abs(yawRate) > 0.3f)
         globalYawAngle += yawRate * dt;
 
     // Odometrie läuft immer mit, wenn wir nicht im Turn sind (dort manuell)
     // Wir übergeben 'true' (moving), es sei denn wir sind fertig.
     bool isActive = (currentState != MissionState::DONE);
-    odometry.update(globalYawAngle, dt, HAL::Sensor::getBatteryVoltage(),
+    odometry.update(globalYawAngle, dt, HAL::Sensor::get_battery_voltage_v(),
                     isActive);
 
     // 2. State Machine
@@ -150,9 +152,12 @@ void loop() {
     case MissionState::LEG_2:
     case MissionState::LEG_3:
     case MissionState::LEG_4:
-        Logic::DriveAssistant::update(CRUISE_SPEED);
+        if (!Logic::DriveAssistant::update(CRUISE_SPEED)) {
+            Experiment::lock(F("Kippgrenze"));
+            return;
+        }
 
-        if (getDistanceDriven() >= SIDE_LENGTH_CM) {
+        if (get_distance_driven_cm() >= SIDE_LENGTH_CM) {
             HAL::Motor::stop();
             Serial.println(F("Schenkel fertig."));
 
@@ -170,15 +175,21 @@ void loop() {
 
     // --- DREH-PHASEN ---
     case MissionState::TURN_1:
-        performTurn(90.0f);
+        perform_turn(90.0f);
+        if (Experiment::locked)
+            return;
         currentState = MissionState::LEG_2;
         break;
     case MissionState::TURN_2:
-        performTurn(90.0f);
+        perform_turn(90.0f);
+        if (Experiment::locked)
+            return;
         currentState = MissionState::LEG_3;
         break;
     case MissionState::TURN_3:
-        performTurn(90.0f);
+        perform_turn(90.0f);
+        if (Experiment::locked)
+            return;
         currentState = MissionState::LEG_4;
         break;
 
@@ -196,11 +207,11 @@ void loop() {
         Serial.print(F("State: "));
         Serial.print((int)currentState);
         Serial.print(F(" | SegDist: "));
-        Serial.print(getDistanceDriven());
+        Serial.print(get_distance_driven_cm());
         Serial.print(F(" | X:"));
-        Serial.print(odometry.getX());
+        Serial.print(odometry.get_x_cm());
         Serial.print(F(" Y:"));
-        Serial.println(odometry.getY());
+        Serial.println(odometry.get_y_cm());
     }
 
     delay(5);

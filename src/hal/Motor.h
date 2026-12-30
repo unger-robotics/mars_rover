@@ -10,7 +10,7 @@
  * ob der Roboter tatsächlich fährt oder ob er gegen eine Wand drückt.
  * - **Abstraktion:** Versteckt die Komplexität der SoftPWM-Bibliothek
  * und der Pin-Manipulationen vor dem Rest des Systems.
- * - **Sicherheit:** Implementiert die Not-Halt-Funktion `stop()`.
+ * - `stop()` nimmt die PWM zurück. Der Motor kann mechanisch auslaufen.
  *
  * @author     Jan Unger
  * @version    1.1.0
@@ -29,36 +29,34 @@ namespace HAL::Motor {
  *
  * @details
  * - Konfiguriert Pins als Ausgänge.
- * - Startet die SoftPWM-Timer.
- * - Setzt Motoren in den sicheren Zustand (Stop).
+ * - Startet SoftPWM am Uno oder vier LEDC-Kanäle am XIAO.
+ * - Setzt alle vier PWM-Befehle auf null.
  *
  * @pre Muss einmalig im setup() gerufen werden.
  */
 void init();
 
 /**
- * @brief Setzt die Geschwindigkeit (PWM) direkt.
- *
- * @details
- * Dies ist der "Gashebel" des Roboters.
- *
- * @param leftSpeed  Geschwindigkeit Links (-255 bis +255).
- * @param rightSpeed Geschwindigkeit Rechts (-255 bis +255).
- *
- * @note Werte > 255 oder < -255 werden automatisch auf das Maximum
- * begrenzt (Clamping gemäß Config::SpeedMax).
+ * @brief Prüft die Freigabe der Motorausgabe nach init().
+ * @return true bei initialisiertem Treiber. Ein LEDC-Fehler sperrt beide Seiten.
+ * @safety Die Abfrage liefert keine Rückmeldung über die mechanische Bewegung.
  */
-void setSpeed(int leftSpeed, int rightSpeed);
+[[nodiscard]] bool is_ready();
 
 /**
- * @brief Not-Halt (Coasting).
- *
- * @details
- * Schaltet die Spannung an den Motoren sofort ab.
- * Der Roboter rollt aus (kein aktives Bremsen).
- *
- * @safety Sollte bei jedem erkannten Fehlerzustand (Kippen, Sensor-Ausfall)
- * gerufen werden.
+ * @brief Gibt je einen vorzeichenbehafteten PWM-Befehl pro Motorgruppe aus.
+ * @param left_pwm Linke Gruppe laut Pinbelegung, −255 bis +255 PWM-Stufen.
+ * @param right_pwm Rechte Gruppe laut Pinbelegung, −255 bis +255 PWM-Stufen.
+ * @details Positive Werte bedeuten vorwärts, negative rückwärts. Der Treiber
+ * begrenzt beide Beträge einzeln auf Config::SpeedMax. Bei null werden beide
+ * Richtungsleitungen der jeweiligen Gruppe auf null gesetzt.
+ * @safety Der Aufrufer prüft vor der Freigabe die Sensoren und die Fehlersperre.
+ */
+void set_pwm(int left_pwm, int right_pwm);
+
+/**
+ * @brief Setzt alle vier Richtungsbefehle auf null. Der Rover kann ausrollen.
+ * @safety Die Anwendung muss den Wiederanlauf nach einem Fehler separat sperren.
  */
 void stop();
 
@@ -66,12 +64,11 @@ void stop();
  * @brief Diagnose-Funktion: Motor-Selbsttest.
  *
  * @details
- * Eine nicht-blockierende Routine, die nacheinander alle Bewegungsrichtungen
- * abfährt. Dient dazu, Verdrahtungsfehler (z.B. linker Motor dreht falsch
- * herum) schnell zu finden.
+ * Die Routine schaltet bei zyklischem Aufruf von Vorwärts- auf Rückwärtsfahrt,
+ * dann auf Links- und Rechtsdrehung und schließlich auf Stopp.
  *
- * @note Muss zyklisch in der Loop aufgerufen werden.
+ * @safety Direkte Ansteuerung ohne Sensorprüfung. Nur am gesicherten Aufbau verwenden.
  */
-void motorTestLogic();
+void motor_test_logic();
 
 } // namespace HAL::Motor

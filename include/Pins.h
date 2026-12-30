@@ -13,8 +13,8 @@
  * werden.
  *
  * @hardware
- * - Controller: Arduino Uno / SunFounder R3-kompatibel
- * - Shield:     GalaxyRVR Shield
+ * - Uno mit GalaxyRVR Shield oder separater XIAO-Aufbau mit Pegelanpassung.
+ * - Die Belegung für den XIAO ist eine Annahme für den Prüfaufbau.
  *
  * @author     Jan Unger
  * @version    1.0.2
@@ -30,6 +30,20 @@
  * @brief Kapselt die Hardware-Adressen.
  */
 namespace Pin {
+
+#if defined(ARDUINO_XIAO_ESP32S3)
+// XIAO ESP32S3 mit USB-CDC. D2 und D6 bleiben unbelegt.
+constexpr uint8_t MotorL_Forward = D1;  ///< PWM links vorwärts.
+constexpr uint8_t MotorL_Reverse = D3;  ///< PWM links rückwärts.
+constexpr uint8_t MotorR_Forward = D8;  ///< PWM rechts vorwärts.
+constexpr uint8_t MotorR_Reverse = D9;  ///< PWM rechts rückwärts.
+constexpr uint8_t Ultrasonic_Trig = D10; ///< Gemeinsame Leitung mit Pegelanpassung.
+constexpr uint8_t Ultrasonic_Echo = Ultrasonic_Trig; ///< Echo am selben Pin.
+constexpr uint8_t Battery = A0;  ///< Externer Teiler mit U(A0) = U(Akku) / 3.
+constexpr uint8_t Servo = D7;    ///< Kamera, kein UART-Empfang an diesem Pin.
+constexpr uint8_t I2C_SDA = SDA; ///< MPU6050 an D4.
+constexpr uint8_t I2C_SCL = SCL; ///< MPU6050 an D5.
+#else
 
 // ==========================================================================
 // 1. ANTRIEB (MOTOREN & TREIBER)
@@ -122,8 +136,8 @@ constexpr uint8_t RGB_B = 11;
 // ==========================================================================
 
 /**
- * @brief I2C Data Line (SDA).
- * @use   IMU (MPU6050), Port-Expander
+ * @brief I²C-Datenleitung SDA am Uno.
+ * @hardware Die MPU6050 nutzt diesen Bus. Ein Portexpander kann ihn mitnutzen.
  */
 constexpr uint8_t I2C_SDA = A4;
 
@@ -131,5 +145,7 @@ constexpr uint8_t I2C_SDA = A4;
  * @brief I2C Clock Line (SCL).
  */
 constexpr uint8_t I2C_SCL = A5;
+
+#endif
 
 } // namespace Pin

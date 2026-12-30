@@ -1,6 +1,6 @@
 ---
 title: "Galaxy RVR – Hardware Overview"
-file: "hardware_overview.md"
+file: "hardware-overview.md"
 version: "v0.1.0"
 author: "Jan Unger"
 status: "todo"      # oder: doing / review / done / blocked
@@ -9,8 +9,7 @@ kanban.board: "Mars Rover"
 
 # Galaxy RVR – Hardware Overview
 
-Kurzer Überblick über die Hardware-Plattform des Galaxy RVR:
-Steuerung (SunFounder R3 + GalaxyRVR Shield), Sensorik, Aktorik und Energiesystem.
+[Shield-Handbuch](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_galaxy_shield.html) · [RGB-Modul](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_rgb_strip.html) · [Prüfprotokoll der eigenen Firmware](../projekt/README.md). Weitere Zahlen in den älteren Notizen sind vor einer Auslegung am konkreten Aufbau zu prüfen.
 
 ---
 
@@ -27,7 +26,7 @@ Steuerung (SunFounder R3 + GalaxyRVR Shield), Sensorik, Aktorik und Energiesyste
 
 - **Aktorik**
   - 6 TT-Getriebemotoren als Fahrantrieb (6WD, Differential Drive: linke/rechte Seite separat).
-  - 4 RGB-LED-Streifen als Status-/Ambient-Licht.
+  - Zwei RGB-Streifen mit je vier RGB-LEDs für Status und Beleuchtung.
   - Servo zur Schwenkung der Kamera.
 
 - **Energiesystem**
@@ -78,9 +77,9 @@ Steuerung (SunFounder R3 + GalaxyRVR Shield), Sensorik, Aktorik und Energiesyste
 - Digitaler Ausgang:
   - Typisch: LOW = Hindernis erkannt, HIGH = frei.
 
-### 2.6 4 RGB-LED-Streifen (RGB Strip)
+### 2.6 RGB-LED-Streifen (RGB Strip)
 
-- Vier einzelne RGB-Streifen am Chassis.
+- Zwei parallel angesteuerte RGB-Streifen am Chassis.
 - Jeder Streifen mit R/G/B-Kanälen, ansteuerbar per PWM.
 - Verwendung:
   - Richtungs-/Statusanzeigen.
@@ -99,7 +98,7 @@ Steuerung (SunFounder R3 + GalaxyRVR Shield), Sensorik, Aktorik und Energiesyste
   - **Left**: bis zu 3 Motoren parallel an einem H-Brückenkanal.
   - **Right**: bis zu 3 Motoren parallel am zweiten H-Brückenkanal.
 - Werden über H-Brücke auf dem Shield angesteuert.
-- Differenzialantrieb: linke und rechte Seite separat drehzahl- und richtungsgeregelt.
+- Differenzialantrieb: PWM und Drehrichtung werden je Seite vorgegeben. Die Firmware misst keine Raddrehzahlen.
 
 ### 2.9 Solarpanel
 
@@ -155,7 +154,7 @@ Steuerung (SunFounder R3 + GalaxyRVR Shield), Sensorik, Aktorik und Energiesyste
   - MOTOR-Port (Left/Right) für insgesamt 6 TT-Motoren (je 3 pro Kanal).
   - SONAR-Port für Ultrasonic-Modul.
   - LEFT/RIGHT IR-Ports für IR-Sensoren.
-  - RGB-Port für 4 RGB-LED-Streifen.
+  - Zwei parallel geschaltete RGB-Anschlüsse.
   - CAMERA-Port für Kamera-Adapterplatine/ESP32-CAM.
   - SOLAR-Port und BAT-Port für Energie.
 
@@ -190,7 +189,7 @@ Steuerung (SunFounder R3 + GalaxyRVR Shield), Sensorik, Aktorik und Energiesyste
 ### 3.4 IR-Hindernisvermeidungsmodul (LEFT/RIGHT IR)
 
 - **Hauptfunktion**
-  - Nahbereichs-Hinderniserkennung (z. B. Kante, Wand).
+  - Hindernisse im Nahbereich, beispielsweise eine Wand. Eine Absturzkante erfordert eine gesonderte Prüfung.
   - Ergänzt den SONAR im Very-Near-Field.
 
 - **Versorgung / Leistung**
@@ -234,7 +233,7 @@ Steuerung (SunFounder R3 + GalaxyRVR Shield), Sensorik, Aktorik und Energiesyste
 
 ---
 
-### 3.6 4 RGB-LED-Streifen (RGB Strip)
+### 3.6 RGB-LED-Streifen (RGB Strip)
 
 - **Hauptfunktion**
   - Optische Rückmeldung (Status, Fahrtrichtung, „Ambilight“).
@@ -248,7 +247,7 @@ Steuerung (SunFounder R3 + GalaxyRVR Shield), Sensorik, Aktorik und Energiesyste
 
 - **Schnittstellen / Ports**
   - RGB-Port am Shield:
-    - R, G, B-Kanal je Streifen + 5 V + GND (Streifen parallel geschaltet).
+    - Gemeinsame Anode (+5 V) und die drei Farbkanäle B, R und G.
   - Ansteuerung über PWM-Pins am R3 (via Shield).
 
 - **Wichtige technische Daten / Hinweise**
@@ -286,7 +285,7 @@ Steuerung (SunFounder R3 + GalaxyRVR Shield), Sensorik, Aktorik und Energiesyste
   - Umsetzt Drehmoment auf die Räder.
 
 - **Versorgung / Leistung**
-  - Nennspannung: 3–6 V.
+  - Die [Herstellerbeschreibung](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_tt_motor_xh.html) nennt 3 V DC.
   - Stromaufnahme:
     - Leerlauf: ca. 100–200 mA pro Motor.
     - Unter Last: einige 100 mA.

@@ -40,13 +40,15 @@ graph TD;
 
 Wir schreiben Embedded-C++, das deterministisch, lesbar und ressourcenschonend ist.
 
+Für neue Projektteile gelten die [vier Leitfäden](docs/konventionen/). C++-Funktionen und Variablen verwenden `snake_case`, Klassen `PascalCase`, private Felder einen abschließenden Unterstrich. Namen wie `get_yaw_rate_dps` und `x_cm_` tragen die Einheit. Vorgegebene Arduino-Schnittstellen bleiben erhalten. Öffentliche Verträge mit Einheit, Messbezug und Fehlerreaktion stehen einmal am Header.
+
 ### 2.1 C++-Standards & Typisierung
 
   * **Versionierung:**
 
       * **AVR (Arduino Uno):** C++17
           * *Einschränkung:* Keine STL, kein `std::vector`, kein `new`/`delete` zur Laufzeit (Heap-Fragmentierung vermeiden\!).
-      * **ESP32 (XIAO):** C++20
+      * **XIAO-Fahrprofile und Boardtest:** C++20
           * *Feature:* STL erlaubt, `std::vector` erlaubt (mit Bedacht).
 
   * **Strenge Typen:**
@@ -65,12 +67,12 @@ Wir schreiben Embedded-C++, das deterministisch, lesbar und ressourcenschonend i
 🟢 **Gut (Typsichere Konstante):**
 
 ```cpp
-constexpr uint8_t CRUISE_SPEED = 100;
+constexpr uint8_t cruise_pwm = 100;
 ```
 
 ### 2.2 Zeitverhalten (Non-Blocking I/O)
 
-Die Nutzung von `delay()` ist innerhalb der `loop()` und in Logik-Modulen **streng verboten**.
+Für neue Funktionen in `loop()` und in Logik-Modulen ohne `delay()` arbeiten. Bekannte Ausnahmen im Bestand sind der Schleifentakt und die blockierende Wende. Auch während der Drehung bleiben die Sensorprüfungen aktiv.
 Das System muss jederzeit reaktionsfähig bleiben (z. B. für Not-Aus-Signale oder Sensor-Updates).
 
 Zeitsteuerung erfolgt ausschließlich über die Messung vergangener Zeit (Delta-Time):
@@ -80,11 +82,11 @@ $$ t_{\text{now}} - t_{\text{last}} \ge \Delta t $$
 **Richtiges Pattern:**
 
 ```cpp
-static unsigned long lastExecution = 0;
+static unsigned long last_execution_ms = 0;
 unsigned long now = millis();
 
-if (now - lastExecution >= INTERVAL_MS) {
-    lastExecution = now;
+if (now - last_execution_ms >= interval_ms) {
+    last_execution_ms = now;
     // ... Aktion durchführen ...
 }
 ```
@@ -132,10 +134,10 @@ Wir folgen der **Conventional-Commits**-Konvention, um die Git-Historie automati
 
 Bevor Sie einen PR öffnen, prüfen Sie bitte folgende Punkte:
 
-  - [ ] **Build:** Kompiliert der Code fehlerfrei für **beide** Environments (Uno & ESP32)?
-    ```bash
-    platformio run -e uno -e xiao_esp32s3
-    ```
+  - [ ] `make test` ausführen und Abweichungen mit Testkennung festhalten. `make fehlerfaelle` wiederholt gezielt F1 bis F3.
+  - [ ] `make konventionen` ohne Namenshinweise oder Doxygen-Warnungen abschließen. Die Voraussetzungen stehen im [Prüfprotokoll](docs/projekt/README.md).
+  - [ ] `make uno` und die betroffenen [Einzelbeispiele](examples/README.md) bauen. Mit `make xiao` die beiden XIAO-Fahrprofile getrennt vom Boardtest bauen. Der Boardtest belegt nur die Funktion des Beispiels.
+  - [ ] Vor dem Commit Repository, Dateiauswahl und `git diff --cached --check` prüfen. Rohmessungen und erzeugte Dokumente bleiben lokal.
   - [ ] **Architektur:** Wurde die Schichtentrennung (HAL / Logic / App) eingehalten?
   - [ ] **Doku:** Haben neue Funktionen entsprechende Doxygen-Kommentare inkl. `@safety` / `@unit`-Tags?
   - [ ] **Format:** Wurde der Code formatiert (Clang-Format / CppStyle)?

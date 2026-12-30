@@ -19,6 +19,7 @@
  * @platform ESP32S3 / GalaxyRVR
  */
 
+#include "../experiment_guard.h"
 #include "Config.h"
 #include "hal/Actuator.h"
 #include "hal/Motor.h"
@@ -61,23 +62,30 @@ constexpr float STOP_DISTANCE_CM = 15.0f;
  * Dies ist genauer als reine Zeitsteuerung (delay), da es Batteriespannung
  * und Bodenbeschaffenheit kompensiert.
  */
-void performTurn180() {
+void perform_turn_180() {
     Serial.println(F(">>> MANÖVER: 180° Wende start <<<"));
 
     // 1. Stoppen für sauberen Ausgangszustand
     HAL::Motor::stop();
-    delay(500); // Kurz warten, damit Chassi-Schwingungen abklingen
+    delay(500);
+    if (!Experiment::check_path() ||
+        HAL::Sensor::get_ultrasonic_distance_cm() >= STOP_DISTANCE_CM)
+        return;
 
     float currentAngle = 0.0f;
-    unsigned long lastTime = millis();
+    const uint32_t turn_start_ms = millis();
+    if (!Experiment::check_turn(turn_start_ms))
+        return;
+    unsigned long lastTime = turn_start_ms;
 
     // 2. Drehung einleiten (Gegenläufig)
-    HAL::Motor::setSpeed(-TURN_SPEED, TURN_SPEED);
+    HAL::Motor::set_pwm(-TURN_SPEED, TURN_SPEED);
 
     // 3. Regelschleife für den Turn
     while (abs(currentAngle) < 180.0f) {
         // A. Sensoren aktualisieren
-        HAL::Sensor::imuUpdate();
+        if (!Experiment::check_path() || !Experiment::check_turn(turn_start_ms))
+            return;
 
         // B. Zeitdifferenz messen (dt)
         unsigned long now = millis();
@@ -86,15 +94,9 @@ void performTurn180() {
 
         // C. Integration: Winkel += Rate * Zeit
         // Rate ist in Grad/Sekunde.
-        float rate = HAL::Sensor::getYawRate();
+        float rate = HAL::Sensor::get_yaw_rate_dps();
         currentAngle += rate * dt;
 
-        // D. Sicherheit: Kippschutz
-        if (abs(HAL::Sensor::getPitch()) > 60.0f) {
-            HAL::Motor::stop();
-            Serial.println(F("!!! ABBRUCH: Kippgefahr während Wende !!!"));
-            return;
-        }
 
         // E. Optional: Debug (nur alle 100ms)
         // static unsigned long lastPrint ... (der Übersicht halber weggelassen)
@@ -125,19 +127,9 @@ void setup() {
     Serial.println(F("=== GALAXY RVR: PHASE 1 START ==="));
 
     // 1. Hardware initialisieren
-    HAL::Sensor::init();
-    HAL::Motor::init();
-    HAL::Actuator::init();
-
-    // 2. Logik initialisieren
+    if (!Experiment::begin(100))
+        return;
     Logic::DriveAssistant::init();
-
-    // 3. Kalibrierung
-    Serial.println(F("IMU: Kalibriere Gyro... BITTE NICHT BEWEGEN!"));
-    HAL::Actuator::setCameraAngle(90); // Kamera neutral
-
-    // Wir nehmen 100 Samples für höhere Genauigkeit beim Start
-    HAL::Sensor::imuCalibrate(100);
     Serial.println(F("IMU: Kalibrierung abgeschlossen."));
 
     Serial.println(F("--> GO in 3 Sekunden..."));
@@ -146,11 +138,11 @@ void setup() {
 
 void loop() {
     // 1. Globale Sensor-Updates (Wichtig: Einmal pro Loop!)
-    HAL::Sensor::imuUpdate();
-    HAL::Sensor::ultrasonicUpdate();
+    if (!Experiment::check_path())
+        return;
 
     // 2. Umgebungs-Check
-    float distance = HAL::Sensor::getUltrasonicDistance();
+    float distance = HAL::Sensor::get_ultrasonic_distance_cm();
 
     // Gültige Distanzmessung (>0) und Hindernis nah genug?
     if (distance > 0.1f && distance < STOP_DISTANCE_CM) {
@@ -160,7 +152,7 @@ void loop() {
         Serial.print(distance);
         Serial.println(F(" cm"));
 
-        performTurn180();
+        perform_turn_180();
 
     } else {
 
@@ -174,9 +166,9 @@ void loop() {
 
             // Fange den Rover in einer Endlosschleife, bis Reset
             while (true) {
-                HAL::Actuator::setCameraAngle(45); // Signal: Ich habe Angst
+                HAL::Actuator::set_camera_angle_deg(45); // Signal: Ich habe Angst
                 delay(200);
-                HAL::Actuator::setCameraAngle(135);
+                HAL::Actuator::set_camera_angle_deg(135);
                 delay(200);
             }
         }
@@ -186,7 +178,7 @@ void loop() {
     static unsigned long lastBatCheck = 0;
     if (millis() - lastBatCheck > 5000) {
         lastBatCheck = millis();
-        float voltage = HAL::Sensor::getBatteryVoltage();
+        float voltage = HAL::Sensor::get_battery_voltage_v();
         // Warnung bei niedriger Batterie (< 7.0V bei 2S LiPo/LiIon)
         if (voltage < 7.0f) {
             Serial.print(F("WARNUNG: Batterie niedrig: "));

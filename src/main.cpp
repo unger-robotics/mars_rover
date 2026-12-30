@@ -1,15 +1,9 @@
 /**
- * @file    main.cpp
- * @brief   Finale Firmware Phase 1: PID-Cruise + Odometrie + Obstacle
- * Avoidance.
- * @version 1.4.0 (Phase 1 Gold)
- * @date    2025-11-25
+ * @file main.cpp
+ * @brief Fahrfreigabe, geregelte Geradeausfahrt und überwachte 180°-Wende.
  *
- * @details
- * Kombiniert alle Features aus Phase 1:
- * - PID-Regelung (mit Bias-Trimm) für geraden Lauf.
- * - Odometrie (Koppelnavigation) zur Positionsbestimmung.
- * - Inertia-Kompensierte 180° Wenden bei Hindernissen.
+ * F1 bis F3 gelten vor jedem Anfahren und auch während der Drehphase.
+ * Nach einem Fehler bleibt die Motorausgabe bis zum Reset gesperrt.
  */
 
 #include "Config.h"
@@ -20,45 +14,46 @@
 #include "logic/Odometry.h"
 #include <Arduino.h>
 
-// ==========================================================================
-// KONFIGURATION
-// ==========================================================================
-
-constexpr uint8_t CRUISE_SPEED = 100;
-constexpr uint8_t TURN_SPEED = 80;
-constexpr float STOP_DISTANCE_CM = 15.0f;
-
-// ==========================================================================
-// GLOBALE INSTANZEN
-// ==========================================================================
-
-Logic::Odometry odometry;
-float globalYawAngle = 0.0f;
-
-/**
- * @brief Ergebnis eines Fahrmanövers.
+/** @requirement F1 IMU überwachen
+ * Bei fehlender IMU, fehlerhafter Kalibrierung oder ungültigen Daten
+ * beide Motorbefehle auf null setzen und bis zum Reset sperren.
  */
+/** @requirement F2 Fehlendes Echo abfangen
+ * Bei 0 µs Pulsdauer beide Motorbefehle auf null setzen und bis zum Reset sperren.
+ */
+/** @requirement F3 Unplausible Distanz verwerfen
+ * Bei einem Puls außerhalb der Prüfgrenzen den alten Abstand verwerfen,
+ * beide Motorbefehle auf null setzen und bis zum Reset sperren.
+ */
+/** @requirement F4 Fehler der PWM-Ausgabe
+ * Bei gemeldetem Ausfall der Motor- oder Servoausgabe keine neuen
+ * Fahrbefehle zulassen und beide Motorseiten abschalten.
+ */
+
+namespace {
+
+/// Positionsschätzung im Startkoordinatensystem.
+Logic::Odometry odometry;
+/// Integrierter Gierwinkel seit dem Start in Grad.
+float yaw_deg = 0.0f;
+
+/// Ergebnis eines Fahrzyklus oder einer Wende.
 enum class ManeuverResult : uint8_t {
-    Ok,            ///< Ziel erreicht.
+    Ok,            ///< Sensorprüfung bestanden oder Manöver beendet.
     Tilt,          ///< Kippgrenze überschritten.
-    Timeout,       ///< Höchstdauer überschritten.
-    NoProgress,    ///< Kein messbarer Drehfortschritt (Blockade, IMU-Ausfall).
-    InvalidSensor, ///< Ungültiger Messwert (NaN oder unendlich).
+    Timeout,       ///< Höchstdauer der Wende überschritten.
+    NoProgress,    ///< Drehfortschritt zu gering.
+    ImuFault,      ///< F1, keine verwertbare IMU-Messung.
+    NoEcho,        ///< F2, kein vollständiger Ultraschallpuls.
+    InvalidEcho,   ///< F3, kein plausibler Frontabstand.
+    OutputFault,   ///< Die Motor- oder Servoausgabe ist nicht betriebsbereit.
 };
 
-/// Gesperrter Zustand nach einem Fehler: Rover steht bis zum Reset.
-bool faultLatched = false;
-ManeuverResult faultReason = ManeuverResult::Ok;
+/// Der erste Fehler sperrt jede weitere Fahrt bis zum Reset.
+ManeuverResult fault_reason = ManeuverResult::Ok;
 
-// ==========================================================================
-// HILFSFUNKTIONEN
-// ==========================================================================
-
-/**
- * @brief Klartext für Fehlermeldungen.
- */
-const __FlashStringHelper *maneuverResultText(ManeuverResult r) {
-    switch (r) {
+const __FlashStringHelper *result_text(ManeuverResult result) {
+    switch (result) {
     case ManeuverResult::Ok:
         return F("OK");
     case ManeuverResult::Tilt:
@@ -67,208 +62,213 @@ const __FlashStringHelper *maneuverResultText(ManeuverResult r) {
         return F("Zeitgrenze");
     case ManeuverResult::NoProgress:
         return F("kein Drehfortschritt");
-    case ManeuverResult::InvalidSensor:
-        return F("ungültiger Messwert");
+    case ManeuverResult::ImuFault:
+        return F("F1 IMU fehlt oder Daten ungueltig");
+    case ManeuverResult::NoEcho:
+        return F("F2 kein Echo");
+    case ManeuverResult::InvalidEcho:
+        return F("F3 ungueltiger Frontabstand");
+    case ManeuverResult::OutputFault:
+        return F("F4 PWM-Ausgabe ausgefallen");
     }
     return F("unbekannt");
 }
 
-/**
- * @brief Prüft, ob ein Messwert eine endliche Zahl ist.
- */
-bool isValidReading(float value) { return !isnan(value) && !isinf(value); }
-
-/**
- * @brief Stoppt die Motoren und sperrt jede weitere Fahrt bis zum Reset.
- */
-void latchFault(ManeuverResult reason) {
+void latch_fault(ManeuverResult reason) {
+    // Der Stopp darf nicht auf freie Kapazität im seriellen Puffer warten.
     HAL::Motor::stop();
-    faultLatched = true;
-    faultReason = reason;
+    fault_reason = reason;
     Serial.print(F("!!! FEHLER: "));
-    Serial.print(maneuverResultText(reason));
+    Serial.print(result_text(reason));
     Serial.println(F(" -> Motoren aus, Neustart nur per Reset"));
 }
 
+// Nur bei Ok dürfen Regler und Odometrie die zugehörigen Messwerte verwenden.
+ManeuverResult check_sensors(uint32_t now_ms) {
+    if (!HAL::Motor::is_ready() || !HAL::Actuator::is_ready())
+        return ManeuverResult::OutputFault;
+    if (!HAL::Sensor::imu_update())
+        return ManeuverResult::ImuFault;
+    if (abs(HAL::Sensor::get_pitch_deg()) > Config::TurnMaxPitchDeg)
+        return ManeuverResult::Tilt;
+
+    switch (HAL::Sensor::ultrasonic_update(now_ms)) {
+    case HAL::Sensor::EchoStatus::Valid:
+        return ManeuverResult::Ok;
+    case HAL::Sensor::EchoStatus::NoEcho:
+        return ManeuverResult::NoEcho;
+    case HAL::Sensor::EchoStatus::Unmeasured:
+    case HAL::Sensor::EchoStatus::OutOfRange:
+        return ManeuverResult::InvalidEcho;
+    }
+    return ManeuverResult::InvalidEcho;
+}
+
 /**
- * @brief Führt eine 180° Wende aus und aktualisiert dabei die Odometrie.
- *
- * @details
- * Die Drehphase wird dreifach überwacht: Kippgrenze, Höchstdauer
- * (@c Config::TurnTimeoutMs) und Drehfortschritt
- * (@c Config::TurnMinProgressDeg innerhalb von
- * @c Config::TurnStallTimeoutMs). Bei jedem Fehler stehen die Motoren,
- * bevor die Funktion zurückkehrt.
- *
- * @return @c ManeuverResult::Ok nach erfolgreicher Wende, sonst der Grund
- *         des Abbruchs. Der Aufrufer muss den Fehler sperren.
+ * @brief Stoppt vor dem Drehen und überwacht Messwerte, Zeit und Fortschritt.
+ * @return Ok nach der Wende oder bei inzwischen freier Strecke. Bei einem
+ * Fehler sind die Motorbefehle null und der Aufrufer muss die Fahrt sperren.
  */
-ManeuverResult performTurn180() {
-    Serial.println(F(">>> MANÖVER: Wende (180°) <<<"));
+ManeuverResult perform_turn_180() {
     HAL::Motor::stop();
+    Serial.println(F(">>> MANOEVER: Wende (180 Grad) <<<"));
     delay(500);
 
-    // Wir wollen 180 Grad drehen.
-    // Stoppen bei 177.5 Grad (2.5 Grad Trägheit / Inertia)
-    const float targetDelta = 180.0f;
-    const float stopThreshold = targetDelta - 2.5f;
+    // Nach der Standpause ist die Messung der Hauptschleife überholt.
+    auto result = check_sensors(millis());
+    if (result != ManeuverResult::Ok ||
+        HAL::Sensor::get_ultrasonic_distance_cm() >= Config::ObstacleStopDistCm)
+        return result;
 
-    float turnedAmount = 0.0f;
-    const unsigned long turnStart = millis();
-    unsigned long lastTime = turnStart;
+    constexpr float stop_angle_deg = 180.0f - 2.5f; // geschätzter Auslauf
+    float turned_deg = 0.0f;
+    float progress_deg = 0.0f;
+    const uint32_t start_ms = millis();
+    uint32_t last_ms = start_ms;
+    uint32_t progress_ms = start_ms;
+    HAL::Motor::set_pwm(-Config::SpeedTurn, Config::SpeedTurn);
+    if (!HAL::Motor::is_ready())
+        return ManeuverResult::OutputFault;
 
-    // Fortschrittsüberwachung: größter bisher erreichter Drehwinkel
-    float progressMark = 0.0f;
-    unsigned long lastProgressTime = turnStart;
-
-    HAL::Motor::setSpeed(-TURN_SPEED, TURN_SPEED);
-
-    ManeuverResult result = ManeuverResult::Ok;
-
-    while (abs(turnedAmount) < stopThreshold) {
-        HAL::Sensor::imuUpdate();
-        unsigned long now = millis();
-        float dt = (now - lastTime) / 1000.0f;
-        lastTime = now;
-
-        float rate = HAL::Sensor::getYawRate();
-        float pitch = HAL::Sensor::getPitch();
-
-        // 0. Safety checks vor jeder Verwendung der Messwerte
-        if (!isValidReading(rate) || !isValidReading(pitch)) {
-            result = ManeuverResult::InvalidSensor;
+    while (abs(turned_deg) < stop_angle_deg) {
+        const uint32_t now_ms = millis();
+        result = check_sensors(now_ms);
+        if (result != ManeuverResult::Ok)
             break;
+
+        const float dt_s = (now_ms - last_ms) / 1000.0f;
+        last_ms = now_ms;
+        const float yaw_rate_dps = HAL::Sensor::get_yaw_rate_dps();
+        turned_deg += yaw_rate_dps * dt_s;
+        if (abs(yaw_rate_dps) > 0.3f)
+            yaw_deg += yaw_rate_dps * dt_s;
+        odometry.update(yaw_deg, dt_s, HAL::Sensor::get_battery_voltage_v(), false);
+
+        if (abs(turned_deg) >= progress_deg + Config::TurnMinProgressDeg) {
+            progress_deg = abs(turned_deg);
+            progress_ms = now_ms;
         }
-        if (abs(pitch) > Config::TurnMaxPitchDeg) {
-            result = ManeuverResult::Tilt;
-            break;
-        }
-
-        // 1. Fortschritt der Drehung messen
-        turnedAmount += rate * dt;
-
-        // 2. Globalen Winkel mitführen (wichtig für Rückweg!)
-        if (abs(rate) > 0.3f)
-            globalYawAngle += rate * dt;
-
-        // 3. Odometrie updaten (im Stand, nur Winkel ändert sich)
-        odometry.update(globalYawAngle, dt, HAL::Sensor::getBatteryVoltage(),
-                        false);
-
-        // 4. Fortschritt und Zeit überwachen
-        if (abs(turnedAmount) >= progressMark + Config::TurnMinProgressDeg) {
-            progressMark = abs(turnedAmount);
-            lastProgressTime = now;
-        }
-        if (now - lastProgressTime > Config::TurnStallTimeoutMs) {
+        if (now_ms - progress_ms > Config::TurnStallTimeoutMs) {
             result = ManeuverResult::NoProgress;
             break;
         }
-        if (now - turnStart > Config::TurnTimeoutMs) {
+        if (now_ms - start_ms > Config::TurnTimeoutMs) {
             result = ManeuverResult::Timeout;
             break;
         }
     }
 
     HAL::Motor::stop();
-    if (result != ManeuverResult::Ok)
-        return result;
-
-    delay(1000);
-
-    // Regler resetten, da wir jetzt in die Gegenrichtung schauen
-    Logic::DriveAssistant::init();
-    return ManeuverResult::Ok;
+    if (!HAL::Motor::is_ready())
+        return ManeuverResult::OutputFault;
+    if (result == ManeuverResult::Ok) {
+        delay(1000);
+        Logic::DriveAssistant::init();
+    }
+    return result;
 }
 
-// ==========================================================================
-// SETUP & LOOP
-// ==========================================================================
+} // namespace
 
+/**
+ * @brief Initialisiert zuerst den Antrieb im Stillstand.
+ * @satisfies F1 Sperrt den Start bei fehlender oder unkalibrierter IMU.
+ * @satisfies F4 Prüft die Treiber vor der ersten Fahrentscheidung.
+ */
 void setup() {
-    Serial.begin(115200);
-    delay(1000);
-    Serial.println(F("=== GALAXY RVR: PHASE 1 FINAL ==="));
-
-    HAL::Sensor::init();
     HAL::Motor::init();
+    Serial.begin(115200);
+    if (!HAL::Motor::is_ready()) {
+        latch_fault(ManeuverResult::OutputFault);
+        return;
+    }
+    delay(1000);
+    if (!HAL::Sensor::init()) {
+        latch_fault(ManeuverResult::ImuFault);
+        return;
+    }
     HAL::Actuator::init();
+    if (!HAL::Actuator::is_ready()) {
+        latch_fault(ManeuverResult::OutputFault);
+        return;
+    }
     Logic::DriveAssistant::init();
     odometry.reset();
+    if (!HAL::Sensor::imu_calibrate(100)) {
+        latch_fault(ManeuverResult::ImuFault);
+        return;
+    }
 
-    Serial.println(F("IMU: Kalibrierung..."));
-    HAL::Actuator::setCameraAngle(90);
-    HAL::Sensor::imuCalibrate(100);
-
-    Serial.println(F("--> System bereit. Start in 2s..."));
+    Serial.println(F("IMU bereit. Erste Abstandsprüfung in 2 s."));
     delay(2000);
 }
 
+/**
+ * @brief Prüft vor jeder Fahrentscheidung die Sperre und die Sensordaten.
+ * @satisfies F1 Sperrt die Fahrt auch bei Ausfall während der Wende.
+ * @satisfies F2 Verlangt ein vollständiges Echo vor der Fahrentscheidung.
+ * @satisfies F3 Sperrt auch bei einem ungültigen Nahwert nach freier Strecke.
+ * @satisfies F4 Bei einem PWM-Fehler bleibt der Fahrbetrieb gesperrt.
+ */
 void loop() {
-    // 0. Gesperrter Fehlerzustand: keine neue Fahrt, nur Meldung
-    if (faultLatched) {
+    if (fault_reason != ManeuverResult::Ok) {
         HAL::Motor::stop();
-        static unsigned long lastFaultPrint = 0;
-        if (millis() - lastFaultPrint > 1000) {
-            lastFaultPrint = millis();
+        static uint32_t last_fault_ms = 0;
+        const uint32_t now_ms = millis();
+        if (now_ms - last_fault_ms > 1000) {
+            last_fault_ms = now_ms;
             Serial.print(F("[FEHLER] "));
-            Serial.print(maneuverResultText(faultReason));
+            Serial.print(result_text(fault_reason));
             Serial.println(F(" | Reset erforderlich"));
         }
         return;
     }
 
-    // 1. Zeit & Physik
-    static unsigned long lastLoopTime = 0;
-    unsigned long now = millis();
-    float dt = (now - lastLoopTime) / 1000.0f;
-    lastLoopTime = now;
-    if (dt > 0.1f)
-        dt = 0.0f;
-
-    HAL::Sensor::imuUpdate();
-    HAL::Sensor::ultrasonicUpdate();
-
-    // Globalen Winkel tracken
-    float yawRate = HAL::Sensor::getYawRate();
-    if (abs(yawRate) > 0.3f)
-        globalYawAngle += yawRate * dt;
-
-    // 2. Logik
-    float dist = HAL::Sensor::getUltrasonicDistance();
-
-    if (dist > 0.1f && dist < STOP_DISTANCE_CM) {
-        // Hindernis -> Wenden
-        ManeuverResult result = performTurn180();
-        if (result != ManeuverResult::Ok) {
-            latchFault(result);
-            return;
-        }
-        lastLoopTime = millis(); // Timer reset nach blockierendem Manöver
-    } else {
-        // Freie Fahrt -> PID Cruise
-        bool safe = Logic::DriveAssistant::update(CRUISE_SPEED);
-        if (!safe) {
-            HAL::Motor::stop();
-            while (true)
-                delay(100); // Not-Halt
-        }
-
-        // Odometrie: Wir fahren (isMoving = true)
-        odometry.update(globalYawAngle, dt, HAL::Sensor::getBatteryVoltage(),
-                        true);
+    static uint32_t last_loop_ms = 0;
+    const uint32_t now_ms = millis();
+    auto result = check_sensors(now_ms);
+    if (result != ManeuverResult::Ok) {
+        latch_fault(result);
+        return;
     }
 
-    // 3. Telemetrie (alle 1s reicht hier)
-    static unsigned long lastPrint = 0;
-    if (now - lastPrint > 1000) {
-        lastPrint = now;
+    float dt_s = (now_ms - last_loop_ms) / 1000.0f;
+    last_loop_ms = now_ms;
+    if (dt_s > 0.1f)
+        dt_s = 0.0f;
+
+    const float yaw_rate_dps = HAL::Sensor::get_yaw_rate_dps();
+    if (abs(yaw_rate_dps) > 0.3f)
+        yaw_deg += yaw_rate_dps * dt_s;
+
+    if (HAL::Sensor::get_ultrasonic_distance_cm() < Config::ObstacleStopDistCm) {
+        result = perform_turn_180();
+        if (result != ManeuverResult::Ok) {
+            latch_fault(result);
+            return;
+        }
+        last_loop_ms = millis(); // Stillstandszeit nicht als Fahrweg integrieren.
+    } else {
+        if (!Logic::DriveAssistant::update(Config::SpeedCruise)) {
+            latch_fault(ManeuverResult::Tilt);
+            return;
+        }
+        if (!HAL::Motor::is_ready()) {
+            latch_fault(ManeuverResult::OutputFault);
+            return;
+        }
+        odometry.update(yaw_deg, dt_s, HAL::Sensor::get_battery_voltage_v(), true);
+    }
+
+    static uint32_t last_print_ms = 0;
+    if (now_ms - last_print_ms > 1000) {
+        last_print_ms = now_ms;
         Serial.print(F("[POS] X:"));
-        Serial.print(odometry.getX(), 0);
+        Serial.print(odometry.get_x_cm(), 0);
         Serial.print(F(" Y:"));
-        Serial.print(odometry.getY(), 0);
+        Serial.print(odometry.get_y_cm(), 0);
         Serial.print(F(" | Bat:"));
-        Serial.print(HAL::Sensor::getBatteryVoltage(), 1);
+        Serial.print(HAL::Sensor::get_battery_voltage_v(), 1);
         Serial.println(F("V"));
     }
 

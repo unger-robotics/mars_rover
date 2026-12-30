@@ -1,5 +1,7 @@
 # Phase 2: Interaktion – Schritt 1: Die "Augen" einstellen
 
+> **Historischer Entwurf.** Die IR-Funktionen sind am Uno implementiert. Die Wandansteuerung ist eine Idee für einen späteren Versuch. Für die Kalibrierung den [eigenständigen IR-Sketch](../../examples/README.md) und den [Versuch MR-01](../projekt/GalaxyRVR-Praxis.md) verwenden. `src/main.cpp` bleibt erhalten. Die früheren Git-Schritte entfallen. Für Wandabstand zuerst die seitliche Ausrichtung prüfen.
+
 Unser erstes Ziel ist der **Wall Follower** (Wandverfolgung). Der Rover soll parallel zu einer Wand fahren. Dafür nutzen wir die **IR-Hindernissensoren** an der Front (Links/Rechts).
 
 **Das Problem:**
@@ -36,8 +38,8 @@ void setup() {
 }
 
 void loop() {
-    bool left = HAL::Sensor::irLeftBlocked();
-    bool right = HAL::Sensor::irRightBlocked();
+    bool left = HAL::Sensor::is_left_ir_blocked();
+    bool right = HAL::Sensor::is_right_ir_blocked();
 
     Serial.print("IR Links: ");
     Serial.print(left ? "WAND" : "Frei");

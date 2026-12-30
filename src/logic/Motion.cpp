@@ -23,66 +23,27 @@
 
 namespace Logic::Motion {
 
-/**
- * @brief Initialisierung der Bewegungsschicht.
- */
 void init() { HAL::Motor::init(); }
 
-/**
- * @brief Ungeregeltes Vorwärtsfahren.
- *
- * @details
- * Setzt beide Motoren auf denselben PWM-Wert.
- *
- * Didaktik:
- * Da Motoren Toleranzen haben und der Boden uneben ist, wird der Rover
- * hierbei fast immer eine leichte Kurve fahren (Drift). Das ist normal
- * für Open-Loop-Systeme.
- */
-void moveForward(uint8_t speed) {
-    // Beide Motoren positiv (+) -> Vorwärts
-    HAL::Motor::setSpeed(speed, speed);
+void move_forward(uint8_t pwm_magnitude) {
+    HAL::Motor::set_pwm(pwm_magnitude, pwm_magnitude);
 }
 
-/**
- * @brief Ungeregeltes Rückwärtsfahren.
- */
-void moveBackward(uint8_t speed) {
-    // Beide Motoren negativ (-) -> Rückwärts
-    // Der Cast auf int passiert implizit, ist hier aber für Klarheit gut:
-    int pwm = -static_cast<int>(speed);
-    HAL::Motor::setSpeed(pwm, pwm);
+void move_backward(uint8_t pwm_magnitude) {
+    const int pwm = -static_cast<int>(pwm_magnitude);
+    HAL::Motor::set_pwm(pwm, pwm);
 }
 
-/**
- * @brief Pivot-Turn nach links (Drehen auf der Stelle).
- *
- * @details
- * Kinematik:
- * - Linkes Rad: Rückwärts
- * - Rechtes Rad: Vorwärts
- * -> Drehung um die vertikale Z-Achse (Gierachse) gegen den Uhrzeigersinn.
- */
-void turnLeft(uint8_t speed) {
-    HAL::Motor::setSpeed(-static_cast<int>(speed), static_cast<int>(speed));
+void turn_left(uint8_t pwm_magnitude) {
+    const int pwm = pwm_magnitude;
+    HAL::Motor::set_pwm(-pwm, pwm);
 }
 
-/**
- * @brief Pivot-Turn nach rechts (Drehen auf der Stelle).
- *
- * @details
- * Kinematik:
- * - Linkes Rad: Vorwärts
- * - Rechtes Rad: Rückwärts
- * -> Drehung um die vertikale Z-Achse (Gierachse) im Uhrzeigersinn.
- */
-void turnRight(uint8_t speed) {
-    HAL::Motor::setSpeed(static_cast<int>(speed), -static_cast<int>(speed));
+void turn_right(uint8_t pwm_magnitude) {
+    const int pwm = pwm_magnitude;
+    HAL::Motor::set_pwm(pwm, -pwm);
 }
 
-/**
- * @brief Sofortiger Stopp aller Antriebe.
- */
-void stopMove() { HAL::Motor::stop(); }
+void stop_move() { HAL::Motor::stop(); }
 
 } // namespace Logic::Motion

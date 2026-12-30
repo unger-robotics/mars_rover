@@ -30,119 +30,42 @@
 
 namespace Logic {
 
-/**
- * @brief Konstruktor: Initialisiert die PID-Koeffizienten.
- * @param kp Verstärkungsfaktor P-Anteil.
- * @param ki Verstärkungsfaktor I-Anteil.
- * @param kd Verstärkungsfaktor D-Anteil.
- */
 PidController::PidController(float kp, float ki, float kd)
-    : _kp(kp), _ki(ki), _kd(kd), _prevError(0.0f), _integral(0.0f) {}
+    : kp_(kp), ki_(ki), kd_(kd), previous_error_(0.0f), integral_(0.0f) {}
 
-/**
- * @brief Hauptberechnungsschleife des Reglers.
- *
- * @param setpoint  Der gewünschte Zielwert (z.B. 0° Gierrate).
- * @param measured  Der aktuelle Sensorwert.
- * @param dt        Verstrichene Zeit seit dem letzten Aufruf in Sekunden.
- * Essenziell für korrekte Physik bei I- und D-Anteil!
- *
- * @return float    Die berechnete Stellgröße (u), die auf den Motor gegeben
- * wird.
- */
-float PidController::compute(float setpoint, float measured, float dt) {
-    // -----------------------------------------
-    // 1. Regelabweichung bestimmen
-    // -----------------------------------------
-    // e(t) = w(t) - y(t)
-    // Ein positiver Fehler bedeutet: "Wir sind noch unter dem Ziel".
+float PidController::compute(float setpoint, float measured, float dt_s) {
     float error = setpoint - measured;
+    float proportional = kp_ * error;
 
-    // -----------------------------------------
-    // 2. Proportional-Anteil (P)
-    // "Die Kraft der Feder"
-    // -----------------------------------------
-    // Reagiert sofort auf den aktuellen Fehler.
-    // Zu hoch -> System schwingt/zittert.
-    // Zu niedrig -> System reagiert träge.
-    float P = _kp * error;
+    // Das Limit betrifft den gespeicherten Fehler, unabhängig vom I-Faktor.
+    integral_ += error * dt_s;
+    if (integral_ > integral_limit_) {
+        integral_ = integral_limit_;
+    } else if (integral_ < -integral_limit_) {
+        integral_ = -integral_limit_;
+    }
+    float integral_term = ki_ * integral_;
 
-    // -----------------------------------------
-    // 3. Integral-Anteil (I)
-    // "Das Gedächtnis"
-    // -----------------------------------------
-    // Euler-Integration (Rechteck-Regel): Fläche = Höhe * Breite
-    // Wir addieren das Produkt aus Fehler und Zeit zum Speicher hinzu.
-    _integral += error * dt;
-
-    // @safety Anti-Windup (Clamping)
-    // Problem: Wenn der Motor blockiert oder das Ziel unerreichbar ist,
-    // wächst das Integral ins Unendliche ("Windup").
-    // Folge: Sobald das Hindernis weg ist, würde der Rover noch sekundenlang
-    // "falsch" fahren, um dieses riesige Integral wieder abzubauen.
-    // Lösung: Wir deckeln den Speicher hart bei +/- _integralLimit.
-    if (_integral > _integralLimit) {
-        _integral = _integralLimit;
-    } else if (_integral < -_integralLimit) {
-        _integral = -_integralLimit;
+    // Sehr kurze Zeitschritte würden Messrauschen im Differenzenquotienten verstärken.
+    float derivative = 0.0f;
+    if (dt_s > 0.0001f) {
+        float error_rate = (error - previous_error_) / dt_s;
+        derivative = kd_ * error_rate;
     }
 
-    float I = _ki * _integral;
-
-    // -----------------------------------------
-    // 4. Derivative-Anteil (D)
-    // "Der Stoßdämpfer"
-    // -----------------------------------------
-    float D = 0.0f;
-
-    // @safety Division-by-Zero Protection
-    // Wenn dt extrem klein oder 0 ist (z.B. beim ersten Aufruf oder
-    // Taktfehler), würde die Division zu Unendlich/NaN führen.
-    if (dt > 0.0001f) {
-        // Differenzenquotient: Steigung der Fehlerkurve.
-        // (Aktueller Fehler - Letzter Fehler) / Zeit
-        // Positiver Wert -> Fehler wird größer -> Dämpfung wirkt dagegen.
-        float errorRate = (error - _prevError) / dt;
-        D = _kd * errorRate;
-    }
-
-    // -----------------------------------------
-    // 5. Housekeeping
-    // -----------------------------------------
-    // Den aktuellen Fehler für den nächsten Zyklus speichern (als e(t-1)).
-    _prevError = error;
-
-    // -----------------------------------------
-    // 6. Superposition (Ausgang)
-    // -----------------------------------------
-    // Die Summe aller drei Anteile ergibt die Stellgröße u(t).
-    return P + I + D;
+    previous_error_ = error;
+    return proportional + integral_term + derivative;
 }
 
-/**
- * @brief Setzt den internen Speicher des Reglers zurück.
- *
- * @details
- * Löscht den I-Speicher und den Fehler-Verlauf.
- * **Wann nutzen?**
- * Immer dann, wenn sich der Betriebsmodus ändert (z.B. von "Wende" zu
- * "Geradeaus"). Ohne Reset würde der Regler versuchen, Fehler aus der Wende
- * noch während der Geradeausfahrt zu korrigieren ("Geister-Drift").
- */
 void PidController::reset() {
-    _prevError = 0.0f;
-    _integral = 0.0f;
+    previous_error_ = 0.0f;
+    integral_ = 0.0f;
 }
 
-/**
- * @brief Ermöglicht das Anpassen der Parameter zur Laufzeit.
- *
- * @note Nützlich für Remote-Tuning via Bluetooth/WiFi, ohne neu zu kompilieren.
- */
-void PidController::setTunings(float kp, float ki, float kd) {
-    _kp = kp;
-    _ki = ki;
-    _kd = kd;
+void PidController::set_tunings(float kp, float ki, float kd) {
+    kp_ = kp;
+    ki_ = ki;
+    kd_ = kd;
 }
 
 } // namespace Logic

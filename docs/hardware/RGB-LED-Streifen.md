@@ -12,7 +12,7 @@
   - jeder Kanal wird mit **PWM** gedimmt,
   - daraus ergeben sich die sichtbaren Farben (Additive Farbmischung).
 
-Es sind **4 identische RGB-Streifen**, die am Shield parallel hängen und immer dieselbe Farbe zeigen.
+Das [GalaxyRVR Shield](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_galaxy_shield.html) hat zwei parallele RGB-Anschlüsse. Jeder [Streifen](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_rgb_strip.html) trägt vier R5050-RGB-LEDs.
 
 ---
 
@@ -23,14 +23,14 @@ Es sind **4 identische RGB-Streifen**, die am Shield parallel hängen und immer 
 | Arbeitsspannung        | 5 V DC                 | direkte Versorgung vom Shield        |
 | LED-Typ               | 5050 RGB               | je Chip: R, G, B                     |
 | Farbe                  | Vollfarbe RGB          | Farbmischung per PWM                 |
-| Nennstrom (ein Streifen) | ca. 150 mA          | bei Vollweiß (alle Kanäle an)       |
-| Leistung (ein Streifen)| ca. 1,5 W              | 5 V × 0,3 A (alle Kanäle beidseitig) |
+| Stromangabe | 150 mA | laut Hersteller für „single circuit“       |
+| Leistungsangabe | 1,5 W | Bezug der Herstellerangabe prüfen |
 | Temperaturbereich      | −15 °C … +50 °C        | laut Datenblatt                      |
 | Streifenbreite         | 5,5 mm                 |                                      |
 | Streifendicke          | 2 mm                   |
 | Kabel                  | ZH1.5-4P, 25 cm, 28 AWG| Steckbar ins Shield                  |
 
-> Für Dimensionierung: 4 Streifen × 150 mA ≈ 600 mA bei „Vollweiß“.
+> Bei 5 V entsprechen 150 mA rechnerisch 0,75 W. Die ebenfalls genannten 1,5 W setzen bei 5 V einen Strom von 300 mA voraus. Den Bezug beider Angaben vor der Dimensionierung durch Messung prüfen.
 
 ---
 
@@ -47,7 +47,7 @@ Der 4-polige Stecker (ZH1.5-4P) hat folgende Belegung:
 
 Beide RGB-Buchsen auf dem Shield sind **parallel** geschaltet: B/R/G für alle Streifen hängen an denselben Arduino-Pins.
 
-Im Code steuerst du also **genau drei Pins (D11, D12, D13)** und damit alle 4 Streifen gleichzeitig.
+Im Code steuerst du also **genau drei Pins (D11, D12, D13)** und damit beide Streifen gleichzeitig.
 
 ---
 
@@ -96,8 +96,8 @@ Merken für späteres Programmieren:
 | Arbeitsspannung          | 5 V DC                      | Versorgung über Galaxy-RVR-Shield                |
 | Farbe                    | Vollfarbe RGB              | Additive Farbmischung über R/G/B-Kanäle         |
 | LED-Typ                  | 5050 RGB                    | Standard-Multi-LED-Gehäuse                       |
-| Nennstrom                | 150 mA (einzelschaltkreis) | pro Streifen bei Vollweiß                        |
-| Leistung                 | 1,5 W                       | Herstellerangabe je Streifen                     |
+| Nennstrom                | 150 mA (einzelschaltkreis) | Messbezug prüfen                        |
+| Leistung                 | 1,5 W                       | Messbezug prüfen                     |
 | Betriebstemperatur       | −15 °C … +50 °C             | gemäß Datenblatt                                 |
 | Streifendicke            | 2 mm                        | mechanische Bauhöhe                              |
 | Streifenbreite           | 5,5 mm                      | passend für Unterboden-Montage                   |

@@ -1,16 +1,18 @@
 # Power-Budget-Abschätzung
 
+> **Historisches Rechenbeispiel.** Die Rechnung unten setzt zwei Motoren an. Das [GalaxyRVR-Shield](https://docs.sunfounder.com/projects/galaxy-rvr/en/latest/hardware/cpn_galaxy_shield.html) steuert sechs Motoren in zwei Gruppen und zwei parallele RGB-Streifen. Die Quellenverweise der früheren Rechnung waren unvollständig. Die Laufzeitangaben sind für diesen Rover unbestätigt. Für einen belastbaren Vergleich Akkuspannung und Gesamtstrom gleichzeitig über die Fahrzeit messen.
+
 ## 1. Eckdaten Akku, Solarpanel und Module
 
 * Akku: 2× 18650, jeweils $2000\,\mathrm{mAh}$, nominell $7{,}4\,\mathrm{V}$
-  ⇒ Energieinhalt $\approx 14{,}8\,\mathrm{Wh}$. ([SunFounder Dokumentation][1])
-* Solarpanel: $6\,\mathrm{V}$, $660\,\mathrm{mA}$, theoretisch $\approx 7{,}2\,\mathrm{h}$ zum Vollladen des Akkus. ([SunFounder Dokumentation][2])
+  ⇒ Energieinhalt $\approx 14{,}8\,\mathrm{Wh}$. (frühere Annahme)
+* Solarpanel mit angenommenen $6\,\mathrm{V}$ und $660\,\mathrm{mA}$. Das ergibt rechnerisch $3{,}96\,\mathrm{W}$. Die früher genannten 7,2 Stunden Ladezeit lassen sich daraus ohne Angaben zur tatsächlichen Leistung, zum Verbrauch und zu den Ladeverlusten nicht ableiten.
 * TT-Motor (typisch, ähnlicher XH-TT-Motor): Nennspannung $3\,\mathrm{V} \dots 6\,\mathrm{V}$, No-Load-Strom $\approx 150\,\mathrm{mA}$ bei $6\,\mathrm{V}$.
-  Laststrom deutlich höher, Stall $\gg 0{,}5\,\mathrm{A}$. ([SunFounder Dokumentation][3])
-* RGB-Streifen (WS2812-Board im Kit): Versorgung $5\,\mathrm{V}$, Strom ca. $150\,\mathrm{mA}$ pro Segment. ([SunFounder Dokumentation][4])
+  Laststrom deutlich höher, Stall $\gg 0{,}5\,\mathrm{A}$. (frühere Annahme)
+* [RGB-Streifen](RGB-LED-Streifen.md) mit gemeinsamen Farbkanälen. Die Rechnung verwendet 150 mA als Annahme für die Beleuchtung.
 * ESP32-CAM:
   - Flash aus: $I \approx 180\,\mathrm{mA}$ bei $5\,\mathrm{V}$
-  - Flash max: $I \approx 310\,\mathrm{mA}$ bei $5\,\mathrm{V}$. ([SunFounder Dokumentation][5])
+  - Flash max: $I \approx 310\,\mathrm{mA}$ bei $5\,\mathrm{V}$. (frühere Annahme)
 
 ---
 
@@ -18,15 +20,15 @@
 
 ```text
 U = 5 V  (5-V-Schiene hinter dem Step-Down vom 2s-Akku)
-````
+```
 
 | Komponente               | Annahme Strom (I)    | Leistung ($P \approx U\cdot I$)                      | Herleitung / Quelle                                               |
 | ------------------------ | -------------------- | ---------------------------------------------------- | ----------------------------------------------------------------- |
 | SunFounder R3 (UNO-Klon) | $50,\mathrm{mA}$     | $\approx 0{,}25,\mathrm{W}$                          | typische UNO-Leerlauflast (Schätzung)                             |
-| ESP32-CAM (Flash aus)    | $180,\mathrm{mA}$    | $\approx 0{,}90,\mathrm{W}$                          | Datenblatt GalaxyRVR ([SunFounder Dokumentation][5])              |
+| ESP32-CAM (Flash aus)    | $180,\mathrm{mA}$    | $\approx 0{,}90,\mathrm{W}$                          | frühere Annahme              |
 | 2× TT-Motor „Cruise“     | je $300,\mathrm{mA}$ | $2 \times 1{,}5,\mathrm{W} \approx 3{,}0,\mathrm{W}$ | grobe Schätzung: ca. 2× No-Load bei $5,\mathrm{V}$                |
 | 2× TT-Motor „Vollgas“    | je $600,\mathrm{mA}$ | $2 \times 3{,}0,\mathrm{W} \approx 6{,}0,\mathrm{W}$ | Schätzung im Bereich < Stall, aber hohe Last                      |
-| RGB-Strip 100 %          | $150,\mathrm{mA}$    | $\approx 0{,}75,\mathrm{W}$                          | $5,\mathrm{V}$, $150,\mathrm{mA}$ ([SunFounder Dokumentation][4]) |
+| RGB-Strip 100 %          | $150,\mathrm{mA}$    | $\approx 0{,}75,\mathrm{W}$                          | $5,\mathrm{V}$, $150,\mathrm{mA}$ (frühere Annahme) |
 | RGB-Strip 30 % (PWM)     | $45,\mathrm{mA}$     | $\approx 0{,}23,\mathrm{W}$                          | ungefähr linear mit Duty-Cycle                                    |
 | Servo (Kamera) aktiv     | $200,\mathrm{mA}$    | $\approx 1{,}0,\mathrm{W}$                           | typischer Micro-Servo unter Bewegung                              |
 | Servo Ø im Fahrbetrieb   | $40,\mathrm{mA}$     | $\approx 0{,}20,\mathrm{W}$                          | wenig Bewegung, Mittelwert                                        |
@@ -77,7 +79,7 @@ $P_\text{ges} \approx 5,\mathrm{V} \cdot 0{,}935,\mathrm{A} \approx 4{,}68,\math
 #### Szenario C – „Vollgas + volle Helligkeit“
 
 * R3: $50,\mathrm{mA}$
-* ESP32-CAM (Flash an): $310,\mathrm{mA}$ ([SunFounder Dokumentation][5])
+* ESP32-CAM (Flash an): $310,\mathrm{mA}$ (frühere Annahme)
 * 2× TT-Motor „Vollgas“: $1{,}2,\mathrm{A}$
 * RGB 100 %: $150,\mathrm{mA}$
 * Servo aktiver: $80,\mathrm{mA}$
@@ -111,7 +113,7 @@ Realistisch musst du:
 Wenn du z. B. einen Wirkungsgrad von $80,%$ annimmst, schrumpfen die Zeiten um denselben Faktor:
 
 * Cruise-Szenario real eher ~2,5 h.
-* Vollgas-Szenario eher ~1,3 h – passt grob zur offiziellen Angabe ~90–130 min Laufzeit für den Rover. ([CNX Software - Embedded Systems News][6])
+* Vollgas-Szenario eher ~1,3 h im Modell mit zwei Motoren.
 
 ---
 
@@ -132,7 +134,7 @@ Wenn du z. B. einen Wirkungsgrad von $80,%$ annimmst, schrumpfen die Zeiten um d
 
 3. **Solarpanel-Einfluss**
 
-   * Panel: $6,\mathrm{V} \cdot 0{,}66,\mathrm{A} \approx 4{,}0,\mathrm{W}$ maximal. ([SunFounder Dokumentation][2])
+   * Panel: $6,\mathrm{V} \cdot 0{,}66,\mathrm{A} \approx 4{,}0,\mathrm{W}$ maximal. (frühere Annahme)
    * Nach Wandlungs- und Ladeverlusten kommen vielleicht $2{,}5 \dots 3,\mathrm{W}$ am Akku/5-V-Bus an.
    * Bei Cruise-Verbrauch $\approx 4{,}7,\mathrm{W}$ kann das Panel also **einen großen Teil** der Last tragen; die Batterie entlädt sich nur langsam.
    * Bei Vollgas-Verbrauch $\approx 9,\mathrm{W}$ ist das Panel nur ein Zu-Fütterer, verlängert die Laufzeit aber trotzdem merklich.

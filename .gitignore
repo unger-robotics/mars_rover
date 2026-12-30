@@ -25,6 +25,8 @@ CMakeFiles/
 # (Doxyfile bleibt im Repo, HTML/PDF wird ignoriert)
 # ======================================
 docs/doxygen/
+docs/projekt/*.pdf
+docs/konventionen/*.pdf
 
 # ======================================
 # System-/Backup-Dateien
@@ -38,3 +40,6 @@ Thumbs.db
 *.swp
 *.swo
 *.zip
+
+# Lokale Rohdaten zu MR-01
+/messungen/MR-01-[0-9]*.csv

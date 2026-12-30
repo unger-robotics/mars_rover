@@ -58,7 +58,7 @@ $$
 2.  **Code-Analyse (Abstraktion):**
     Suchen Sie in der Datei `src/hal/ImuSensor.cpp` (hypothetischer Name basierend auf Struktur) nach der Berechnung.
     * *Frage:* Warum passiert dies in `src/hal/` und nicht in `src/main.cpp`?
-    * *Antwort:* Nach dem Prinzip "Separation of Concerns". Die `main.cpp` (Application Layer) oder der `DriveAssistant` (Logic Layer) sollen sich nicht mit roher Physik herumschlagen. Sie fordern nur `getPitch()` oder `getYawRate()` an.
+    * *Antwort:* Nach dem Prinzip "Separation of Concerns". Die `main.cpp` (Application Layer) oder der `DriveAssistant` (Logic Layer) sollen sich nicht mit roher Physik herumschlagen. Sie fordern nur `get_pitch_deg()` oder `get_yaw_rate_dps()` an.
 
 3.  **Verhaltens-Test (DriveAssistant):**
     Der `DriveAssistant` in `src/logic/` nutzt die **Gierrate (YawRate)** des Gyroskops.

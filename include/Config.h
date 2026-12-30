@@ -10,7 +10,7 @@
  *
  * Architektur-Prinzip:
  * Durch die Bündelung in `Config::` vermeiden wir "Magic Numbers" im Code
- * (wie z. B. `motor.setSpeed(100)`). Stattdessen nutzen wir semantische
+ * (wie z. B. `HAL::Motor::set_pwm(100, 100)`). Stattdessen nutzen wir semantische
  * Namen (`Config::SpeedCruise`), was die Lesbarkeit und Sicherheit erhöht.
  *
  * @author     Jan Unger

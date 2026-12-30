@@ -22,6 +22,7 @@
  * @dependency HAL::Sensor, HAL::Actuator, Logic::Motion
  */
 
+#include "../experiment_guard.h"
 #include "Config.h"
 #include "hal/Actuator.h"
 #include "hal/Sensor.h"
@@ -87,7 +88,7 @@ constexpr unsigned long BATTERY_LOG_INTERVAL_MS = 10000UL;
  * @param   now Aktuelle Systemzeit in ms (zur Vermeidung erneuter `millis()`
  * Calls).
  */
-static void motorTestLogicViaMotion(unsigned long now) {
+static void motor_test_via_motion(unsigned long now) {
     static unsigned long lastStepChange = 0;
     static uint8_t step = 0;
     static int8_t lastStepPrinted = -1;
@@ -132,19 +133,19 @@ static void motorTestLogicViaMotion(unsigned long now) {
     // Aktorik
     switch (step) {
     case 0:
-        Logic::Motion::moveForward(TEST_SPEED);
+        Logic::Motion::move_forward(TEST_SPEED);
         break;
     case 1:
-        Logic::Motion::moveBackward(TEST_SPEED);
+        Logic::Motion::move_backward(TEST_SPEED);
         break;
     case 2:
-        Logic::Motion::turnLeft(TEST_SPEED);
+        Logic::Motion::turn_left(TEST_SPEED);
         break;
     case 3:
-        Logic::Motion::turnRight(TEST_SPEED);
+        Logic::Motion::turn_right(TEST_SPEED);
         break;
     default:
-        Logic::Motion::stopMove();
+        Logic::Motion::stop_move();
         break;
     }
 }
@@ -168,14 +169,8 @@ void setup() {
     Serial.println();
     Serial.println(F("--- GALAXY RVR HARDWARE DIAGNOSE START ---"));
 
-    HAL::Sensor::init();
-    Logic::Motion::init();
-    HAL::Actuator::init();
-
-    // @hardware IMU-Kalibrierung (MPU6050 / QMC6310)
-    Serial.println(
-        F("IMU: Kalibrierung (bitte warten, Rover nicht bewegen)..."));
-    HAL::Sensor::imuCalibrate(50); // 50 Samples für Mittelwertbildung
+    if (!Experiment::begin(50))
+        return;
     Serial.println(F("IMU: Kalibrierung fertig."));
 
     Serial.println(F("SET+START"));
@@ -188,27 +183,21 @@ void setup() {
  * @details
  * Verwaltet den Zustandsautomaten (`HardwareTestPhase`).
  *
- * @safety
- * Unabhängig vom Testzustand wird `HAL::Sensor::imuUpdate()` **in jedem
- * Zyklus** aufgerufen. Dies ist zwingend erforderlich, damit der AHRS-Filter
- * (Mahony/Madgwick) konvergiert und keine Lags entstehen.
+ * @safety Bei einem IMU-Fehler stoppt auch die laufende Motorprüfung.
  */
 void loop() {
     unsigned long now = millis();
-
-    // ========================================================================
-    // @safety CRITICAL: IMU-Update muss IMMER laufen (Filter-Konvergenz)
-    // ========================================================================
-    HAL::Sensor::imuUpdate();
+    if (!Experiment::check_imu())
+        return;
 
     // --- Hintergrund: Batterie-Logging ---
     static unsigned long lastBatteryLog = 0;
     if (now - lastBatteryLog > BATTERY_LOG_INTERVAL_MS) {
         lastBatteryLog = now;
         Serial.print(F("[Battery] U="));
-        Serial.print(HAL::Sensor::getBatteryVoltage());
+        Serial.print(HAL::Sensor::get_battery_voltage_v());
         Serial.print(F("V, SOC="));
-        Serial.print(HAL::Sensor::getBatteryPercentage());
+        Serial.print(HAL::Sensor::get_battery_percent());
         Serial.println(F("%"));
     }
 
@@ -221,9 +210,9 @@ void loop() {
         break;
 
     case HardwareTestPhase::MOTOR_TEST:
-        motorTestLogicViaMotion(now);
+        motor_test_via_motion(now);
         if (now - phaseStartTime > PHASE_DURATION_MS) {
-            Logic::Motion::stopMove(); // Sicherstellen, dass Motoren aus sind
+            Logic::Motion::stop_move(); // Sicherstellen, dass Motoren aus sind
             Serial.println(F("Starte Servo-Test..."));
             phaseStartTime = now;
             currentPhase = HardwareTestPhase::SERVO_TEST;
@@ -232,7 +221,7 @@ void loop() {
 
     case HardwareTestPhase::SERVO_TEST:
         // @hardware Testet Pan/Tilt Servos
-        HAL::Actuator::servoTest();
+        HAL::Actuator::servo_test();
         if (now - phaseStartTime > PHASE_DURATION_MS) {
             Serial.println(F("Starte RGB-Test..."));
             phaseStartTime = now;
@@ -242,7 +231,7 @@ void loop() {
 
     case HardwareTestPhase::RGB_TEST:
         // @hardware Testet WS2812 LEDs
-        HAL::Actuator::rgbTest();
+        HAL::Actuator::rgb_test();
         if (now - phaseStartTime > PHASE_DURATION_MS) {
             Serial.println(F("Starte Ultraschall-Test..."));
             phaseStartTime = now;
@@ -251,7 +240,7 @@ void loop() {
         break;
 
     case HardwareTestPhase::ULTRASONIC_TEST:
-        HAL::Sensor::ultrasonicTest();
+        HAL::Sensor::ultrasonic_test();
         if (now - phaseStartTime > PHASE_DURATION_MS) {
             Serial.println(F("Starte IR-Test..."));
             phaseStartTime = now;
@@ -260,7 +249,7 @@ void loop() {
         break;
 
     case HardwareTestPhase::IR_TEST:
-        HAL::Sensor::irTest();
+        HAL::Sensor::ir_test();
         if (now - phaseStartTime > PHASE_DURATION_MS) {
             Serial.println(F("Starte IMU-Diagnose (Kippen Sie den Rover)..."));
             phaseStartTime = now;
@@ -275,9 +264,9 @@ void loop() {
         if (now - lastPrint > 200) {
             lastPrint = now;
 
-            float p = HAL::Sensor::getPitch();   // Neigung (Nase hoch/runter)
-            float r = HAL::Sensor::getRoll();    // Wanken (Seitlich kippen)
-            float y = HAL::Sensor::getYawRate(); // Drehung (Gieren)
+            float p = HAL::Sensor::get_pitch_deg();   // Neigung (Nase hoch/runter)
+            float r = HAL::Sensor::get_roll_deg();    // Wanken (Seitlich kippen)
+            float y = HAL::Sensor::get_yaw_rate_dps(); // Drehung (Gieren)
 
             // "Deadzone": Werte unter 2.0° als 0 betrachten
             // (Rauschunterdrückung)
@@ -345,7 +334,7 @@ void loop() {
     case HardwareTestPhase::FINISHED: {
         static bool finishedLogged = false;
         if (!finishedLogged) {
-            Logic::Motion::stopMove();
+            Logic::Motion::stop_move();
             Serial.println(F("--- HARDWARE DIAGNOSE ENDE ---"));
             finishedLogged = true;
         }

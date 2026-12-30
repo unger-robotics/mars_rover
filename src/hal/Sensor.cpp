@@ -30,8 +30,12 @@ namespace {
 // --- Batterie-Einstellungen (2S Li-Ion) ---
 constexpr float BATTERY_MIN_V = 6.6f; // 3.3V pro Zelle (Leer)
 constexpr float BATTERY_MAX_V = 8.4f; // 4.2V pro Zelle (Voll)
-constexpr float ADC_REF_V = 5.0f;     // Referenzspannung Arduino (ggf. messen!)
-constexpr float BATTERY_DIVIDER = 2.0f; // Spannungsteiler 1:1
+#if defined(ARDUINO_XIAO_ESP32S3)
+constexpr float battery_divider = 3.0f; // 8,4 V am Akku entsprechen 2,8 V an A0.
+#else
+constexpr float adc_reference_v = 5.0f;
+constexpr float battery_divider = 2.0f; // Teiler des Uno-Shields
+#endif
 
 // --- IMU (MPU6050) Register & Adressen ---
 constexpr uint8_t MPU_ADDR = 0x68;
@@ -51,9 +55,18 @@ constexpr float GYRO_LSB_PER_DPS = 131.0f;
 constexpr float FILTER_ALPHA = 0.98f;
 
 // --- Interne Zustandsvariablen ---
-bool imuAvailable = false;
-bool imuCalibrated = false;
-float g_lastDistanceCm = 999.0f; // Startwert "Weit weg"
+bool is_imu_available = false;
+bool is_imu_calibrated = false;
+
+// Bisheriger 10-Hz-Takt und Messbereich des Rover-Treibers (F2/F3).
+constexpr uint32_t ping_interval_ms = 100;
+constexpr unsigned long echo_timeout_us = 18000;
+constexpr float min_distance_cm = 2.0f;
+constexpr float max_distance_cm = 400.0f;
+constexpr float distance_cm_per_us = 0.01715f; // 343 m/s, Hin- und Rückweg
+HAL::Sensor::EchoStatus echo_status = HAL::Sensor::EchoStatus::Unmeasured;
+uint32_t last_ping_ms = 0;
+float last_distance_cm = NAN;
 
 // Hilfsstruktur für 3D-Vektoren
 struct Vec3f {
@@ -78,68 +91,80 @@ Vec3f g_lastGyro_dps{0, 0, 0};
 // Low-Level I2C Helper
 // ----------------------------------------------------------------------
 
-void mpuWriteReg(uint8_t reg, uint8_t value) {
-    Wire.beginTransmission(MPU_ADDR);
-    Wire.write(reg);
-    Wire.write(value);
-    Wire.endTransmission();
+// Der AVR meldet zusätzlich zum Rückgabewert ein gespeichertes Timeout-Flag.
+bool end_transfer(bool send_stop) {
+    if (Wire.endTransmission(send_stop) != 0)
+        return false;
+#if !defined(ARDUINO_XIAO_ESP32S3)
+    if (Wire.getWireTimeoutFlag())
+        return false;
+#endif
+    return true;
 }
 
-/**
- * @brief Liest alle 6 Achsen + Temp in einem Rutsch (Burst Read).
- * @details Effizienter als einzelne Registerabfragen.
- */
-void readImuRaw(int16_t &ax, int16_t &ay, int16_t &az, int16_t &gx, int16_t &gy,
-                int16_t &gz) {
+// F1: Auch ein abgebrochener Registerzugriff darf kein altes Paket freigeben.
+bool read_registers(uint8_t start, uint8_t *bytes, uint8_t count) {
     Wire.beginTransmission(MPU_ADDR);
-    Wire.write(REG_ACCEL_XOUT);
-    Wire.endTransmission(false); // Restart condition
-
-    // 14 Bytes anfordern: Ax, Ay, Az, Temp, Gx, Gy, Gz (je 2 Byte)
-    Wire.requestFrom((int)MPU_ADDR, 14);
-
-    if (Wire.available() == 14) {
-        ax = (Wire.read() << 8) | Wire.read();
-        ay = (Wire.read() << 8) | Wire.read();
-        az = (Wire.read() << 8) | Wire.read();
-        Wire.read();
-        Wire.read(); // Temperatur ignorieren
-        gx = (Wire.read() << 8) | Wire.read();
-        gy = (Wire.read() << 8) | Wire.read();
-        gz = (Wire.read() << 8) | Wire.read();
-    }
-}
-
-/**
- * @brief Startet den MPU6050.
- * @return true wenn erfolgreich verbunden.
- */
-bool imuInitHard() {
-    Wire.begin();
-    Wire.setClock(400000); // Fast Mode (400kHz)
-
-    // Timeout setzen, damit der Rover nicht einfriert, falls ein Kabel wackelt
-    Wire.setWireTimeout(3000 /* us */, true /* reset_on_timeout */);
-
-    // 1. Verbindungstest
-    Wire.beginTransmission(MPU_ADDR);
-    if (Wire.endTransmission() != 0)
+    if (Wire.write(start) != 1 || !end_transfer(false))
         return false;
 
-    // 2. Wake Up (Sleep Mode deaktivieren)
-    mpuWriteReg(REG_PWR_MGMT1, 0x00);
+    if (Wire.requestFrom(MPU_ADDR, count) != count || Wire.available() != count)
+        return false;
+#if !defined(ARDUINO_XIAO_ESP32S3)
+    if (Wire.getWireTimeoutFlag())
+        return false;
+#endif
+
+    for (uint8_t i = 0; i < count; ++i) {
+        const int value = Wire.read();
+        if (value < 0)
+            return false;
+        bytes[i] = static_cast<uint8_t>(value);
+    }
+    return true;
+}
+
+// Oberes Byte zuerst. Auf dem Uno ist int nur 16 Bit breit.
+int16_t signed_word(const uint8_t *bytes) {
+    const uint16_t bits = (static_cast<uint16_t>(bytes[0]) << 8) | bytes[1];
+    return static_cast<int16_t>(bits);
+}
+
+bool read_imu_raw(int16_t &ax, int16_t &ay, int16_t &az,
+                  int16_t &gx, int16_t &gy, int16_t &gz) {
+    uint8_t packet[14];
+    if (!read_registers(REG_ACCEL_XOUT, packet, sizeof(packet)))
+        return false;
+
+    ax = signed_word(packet);
+    ay = signed_word(packet + 2);
+    az = signed_word(packet + 4);
+    // Bytes 6 und 7 enthalten die Temperatur.
+    gx = signed_word(packet + 8);
+    gy = signed_word(packet + 10);
+    gz = signed_word(packet + 12);
+    return true;
+}
+
+bool init_imu() {
+#if defined(ARDUINO_XIAO_ESP32S3)
+    if (!Wire.begin(Pin::I2C_SDA, Pin::I2C_SCL, 400000))
+        return false;
+    Wire.setTimeOut(3); // Millisekunden im ESP32-Core
+#else
+    Wire.begin();
+    Wire.setClock(400000);
+    Wire.setWireTimeout(3000 /* µs */, true /* Bus bei Timeout zurücksetzen */);
+#endif
+
+    Wire.beginTransmission(MPU_ADDR);
+    if (Wire.write(REG_PWR_MGMT1) != 1 || Wire.write(0x00) != 1 ||
+        !end_transfer(true))
+        return false;
     delay(10);
 
-    // 3. ID Check
-    Wire.beginTransmission(MPU_ADDR);
-    Wire.write(REG_WHO_AM_I);
-    Wire.endTransmission(false);
-    Wire.requestFrom((int)MPU_ADDR, 1);
-
-    if (Wire.available() && Wire.read() == 0x68) {
-        return true;
-    }
-    return false;
+    uint8_t device_id;
+    return read_registers(REG_WHO_AM_I, &device_id, 1) && device_id == 0x68;
 }
 
 } // namespace
@@ -149,38 +174,28 @@ bool imuInitHard() {
 // ==========================================================================
 namespace HAL::Sensor {
 
-/**
- * @brief Initialisiert alle Sensoren.
- */
-void init() {
-    // IR Sensoren
+bool init() {
+#if !defined(ARDUINO_XIAO_ESP32S3)
     pinMode(Pin::IR_Left, INPUT);
     pinMode(Pin::IR_Right, INPUT);
-
-    // IMU
-    if (imuInitHard()) {
-        imuAvailable = true;
-        Serial.println(F("IMU: MPU6050 verbunden."));
-    } else {
-        imuAvailable = false;
-        Serial.println(F("IMU: FEHLER! Keine Verbindung (Check wiring)."));
-    }
-
-    // Ultraschall Pins werden dynamisch in update() gesetzt
+#endif
+    echo_status = EchoStatus::Unmeasured;
+    last_distance_cm = NAN;
+    is_imu_calibrated = false;
+    is_imu_available = init_imu();
+    return is_imu_available;
 }
 
 // ----------------------------------------------------------------------
 // ULTRASCHALL (Single Pin Trig/Echo Logic)
 // ----------------------------------------------------------------------
 
-void ultrasonicUpdate() {
-    static unsigned long lastMeas = 0;
-    unsigned long now = millis();
-
-    // Limitierung auf 10Hz (alle 100ms), um Echos abklingen zu lassen
-    if (now - lastMeas < 100)
-        return;
-    lastMeas = now;
+EchoStatus ultrasonic_update(uint32_t now_ms) {
+    // Die Differenz bleibt beim Überlauf des 32-Bit-Zählers korrekt.
+    if (echo_status != EchoStatus::Unmeasured &&
+        now_ms - last_ping_ms < ping_interval_ms)
+        return echo_status;
+    last_ping_ms = now_ms;
 
     // 1. Trigger Senden (10us High-Puls)
     pinMode(Pin::Ultrasonic_Trig, OUTPUT);
@@ -193,55 +208,70 @@ void ultrasonicUpdate() {
     // 2. Echo Empfangen (Pin auf Input schalten)
     pinMode(Pin::Ultrasonic_Echo, INPUT);
 
-    // Timeout: 18ms entspricht ca. 3m Reichweite (Schall ~340m/s)
-    unsigned long duration = pulseIn(Pin::Ultrasonic_Echo, HIGH, 18000);
-
-    if (duration == 0) {
-        // Timeout -> Kein Hindernis
-        g_lastDistanceCm = 999.0f;
+    const unsigned long duration_us = pulseIn(Pin::Ultrasonic_Echo, HIGH, echo_timeout_us);
+    const float distance_cm = duration_us * distance_cm_per_us;
+    if (duration_us == 0) {
+        echo_status = EchoStatus::NoEcho;
+    } else if (duration_us > echo_timeout_us || distance_cm <= min_distance_cm ||
+               distance_cm >= max_distance_cm) {
+        echo_status = EchoStatus::OutOfRange;
     } else {
-        // Umrechnung: Weg = Zeit * Schallgeschw. / 2 (Hin & Zurück)
-        // 343 m/s = 0.0343 cm/us -> /2 = 0.01715
-        float dist = duration * 0.01715f;
-
-        // Einfacher Plausibilitätsfilter (Gegen Rauschen < 2cm)
-        if (dist > 2.0f && dist < 400.0f) {
-            g_lastDistanceCm = dist;
-        }
+        echo_status = EchoStatus::Valid;
     }
+
+    // Ein verworfener Nahwert muss auch eine vorherige Fernmessung löschen.
+    last_distance_cm = echo_status == EchoStatus::Valid ? distance_cm : NAN;
+    return echo_status;
 }
 
-float getUltrasonicDistance() { return g_lastDistanceCm; }
+float get_ultrasonic_distance_cm() { return last_distance_cm; }
 
-void ultrasonicTest() {
-    ultrasonicUpdate();
-    static float lastLog = 0;
-    // Logge nur bei Änderung > 2cm um Serial nicht zu fluten
-    if (abs(g_lastDistanceCm - lastLog) > 2.0f) {
+void ultrasonic_test() {
+    static float last_log_cm = NAN;
+    static EchoStatus previous = EchoStatus::Unmeasured;
+    const auto status = ultrasonic_update();
+    if (status != EchoStatus::Valid) {
+        if (status != previous)
+            Serial.println(status == EchoStatus::NoEcho ? F("US: kein Echo")
+                                                        : F("US: ungueltiges Echo"));
+    } else if (status != previous || abs(last_distance_cm - last_log_cm) > 2.0f) {
         Serial.print(F("[Test] US Distanz: "));
-        Serial.print(g_lastDistanceCm);
+        Serial.print(last_distance_cm);
         Serial.println(F(" cm"));
-        lastLog = g_lastDistanceCm;
+        last_log_cm = last_distance_cm;
     }
+    previous = status;
 }
 
-// ----------------------------------------------------------------------
-// BATTERIE
-// ----------------------------------------------------------------------
+#if !defined(ARDUINO_XIAO_ESP32S3)
+bool is_left_ir_blocked() { return digitalRead(Pin::IR_Left) == LOW; }
 
-float getBatteryVoltage() {
-    // 10-Bit ADC Wert (0..1023)
-    int raw = analogRead(Pin::Battery);
+bool is_right_ir_blocked() { return digitalRead(Pin::IR_Right) == LOW; }
 
-    // Umrechnung in Spannung am Pin
-    float vPin = (raw / 1023.0f) * ADC_REF_V;
+void ir_test() {
+    static uint32_t last_log_ms = 0;
+    const uint32_t now_ms = millis();
+    if (now_ms - last_log_ms < 200)
+        return;
+    last_log_ms = now_ms;
+    Serial.print(F("IR links/rechts (1 = LOW): "));
+    Serial.print(is_left_ir_blocked());
+    Serial.print('/');
+    Serial.println(is_right_ir_blocked());
+}
+#endif
 
-    // Umrechnung auf Batteriespannung (Spannungsteiler korrigieren)
-    return vPin * BATTERY_DIVIDER;
+float get_battery_voltage_v() {
+#if defined(ARDUINO_XIAO_ESP32S3)
+    const float pin_v = analogReadMilliVolts(Pin::Battery) / 1000.0f;
+#else
+    const float pin_v = (analogRead(Pin::Battery) / 1023.0f) * adc_reference_v;
+#endif
+    return pin_v * battery_divider;
 }
 
-uint8_t getBatteryPercentage() {
-    float v = getBatteryVoltage();
+uint8_t get_battery_percent() {
+    float v = get_battery_voltage_v();
 
     // Clamping 0..100%
     if (v <= BATTERY_MIN_V)
@@ -258,9 +288,10 @@ uint8_t getBatteryPercentage() {
 // IMU (Kalibrierung & Fusion)
 // ----------------------------------------------------------------------
 
-void imuCalibrate(uint16_t samples) {
-    if (!imuAvailable)
-        return;
+bool imu_calibrate(uint16_t samples) {
+    is_imu_calibrated = false;
+    if (!is_imu_available || samples == 0)
+        return false;
 
     Serial.println(F("IMU: Kalibrierung... (Rover stillhalten!)"));
 
@@ -269,7 +300,8 @@ void imuCalibrate(uint16_t samples) {
 
     for (uint16_t i = 0; i < samples; i++) {
         int16_t ax, ay, az, gx, gy, gz;
-        readImuRaw(ax, ay, az, gx, gy, gz);
+        if (!read_imu_raw(ax, ay, az, gx, gy, gz))
+            return false;
         buffAx += ax;
         buffAy += ay;
         buffAz += az;
@@ -296,14 +328,15 @@ void imuCalibrate(uint16_t samples) {
     g_gyroOffsetLSB.y = buffGy / samples;
     g_gyroOffsetLSB.z = buffGz / samples;
 
-    imuCalibrated = true;
+    is_imu_calibrated = true;
     g_lastFilterMicros = micros();
     Serial.println(F("IMU: Kalibrierung abgeschlossen."));
+    return true;
 }
 
-void imuUpdate() {
-    if (!imuAvailable || !imuCalibrated)
-        return;
+bool imu_update() {
+    if (!is_imu_calibrated)
+        return false;
 
     // 1. Zeitbasis (dt) für Integration berechnen
     unsigned long now = micros();
@@ -312,7 +345,8 @@ void imuUpdate() {
 
     // 2. Rohdaten lesen
     int16_t axr, ayr, azr, gxr, gyr, gzr;
-    readImuRaw(axr, ayr, azr, gxr, gyr, gzr);
+    if (!read_imu_raw(axr, ayr, azr, gxr, gyr, gzr))
+        return false;
 
     // 3. Physikalische Einheiten & Offsets anwenden
     // Beschleunigung in g
@@ -361,14 +395,16 @@ void imuUpdate() {
               (1.0f - FILTER_ALPHA) * accPitch;
     g_roll = FILTER_ALPHA * (g_roll + roverGx * dt) +
              (1.0f - FILTER_ALPHA) * accRoll;
+    return isfinite(g_pitch) && isfinite(g_roll) && isfinite(roverGz);
 }
 
-float getPitch() { return g_pitch; }
-float getRoll() { return g_roll; }
-float getYawRate() { return g_lastGyro_dps.z; }
+float get_pitch_deg() { return g_pitch; }
+float get_roll_deg() { return g_roll; }
+float get_yaw_rate_dps() { return g_lastGyro_dps.z; }
 
-void imuTest() {
-    imuUpdate();
+void imu_test() {
+    if (!imu_update())
+        return;
     static unsigned long lastP = 0;
     if (millis() - lastP > 200) {
         lastP = millis();
@@ -377,7 +413,7 @@ void imuTest() {
         Serial.print(F(" R:"));
         Serial.print(g_roll, 1);
         Serial.print(F(" YawRate:"));
-        Serial.println(getYawRate(), 1);
+        Serial.println(get_yaw_rate_dps(), 1);
     }
 }
 

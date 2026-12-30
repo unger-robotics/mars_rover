@@ -8,10 +8,8 @@
  * - einen maximalen Kippwinkel zu überwachen (Kippschutz),
  * - bei Geradeausfahrt Gier-Abweichungen aktiv zu korrigieren.
  *
- * Änderung (Phase 1.1):
- * Die Regelung erfolgt nun über einen PID-Regler (statt reinem P-Regler),
- * um stationäre Fehler (z. B. durch Teppich-Drift) und Oszillationen
- * zu minimieren.
+ * Der Gierratenregler ist mit aktivem P-Anteil konfiguriert. Die Faktoren
+ * für den I- und den D-Anteil sind zurzeit null.
  *
  * Die Implementierung findet sich in @c DriveAssistant.cpp und verwendet
  * intern @c Logic::PidController, @c HAL::Sensor und @c HAL::Motor.
@@ -40,27 +38,13 @@ void init();
 /**
  * @brief Führt Spurhalte- und Kippschutzlogik aus und steuert die Motoren.
  *
- * @details
- * Typischer Aufrufzyklus (empfohlen ca. 10-50 Hz):
- * 1. Berechnet die Zeitdifferenz (@f$ \Delta t @f$) seit dem letzten Aufruf.
- * 2. Liest IMU-Daten über @c HAL::Sensor (Pitch, Gierrate).
- * 3. Prüft den Pitch-Winkel gegen @c MAX_PITCH_DEG (Kippschutz).
- * 4. Berechnet via PID-Algorithmus die nötige Korrektur, um die
- * Gierrate auf 0 zu halten.
- * 5. Mischt das Korrektursignal auf die Basisgeschwindigkeit und steuert
- * via @c HAL::Motor::setSpeed().
- *
- * @param baseSpeed
- * Basisgeschwindigkeit (PWM-Sollwert) für beide Motoren im Bereich 0–255.
- * Von diesem Wert aus wird nach links/rechts differenziell korrigiert.
- *
- * @retval true
- * Kippwinkel innerhalb des sicheren Bereichs; Motoren wurden geregelt.
- * @retval false
- * Maximaler zulässiger Kippwinkel überschritten (Kippgefahr).
- * Der Assistent greift nicht mehr regelnd ein (bzw. fordert Stopp);
- * der Aufrufer sollte einen Not-Halt auslösen.
+ * @param base_pwm Gemeinsamer PWM-Sollwert vor Korrektur und Trimm, 0 bis 255.
+ * @pre Die Anwendung hat die IMU im aktuellen Zyklus erfolgreich abgefragt.
+ * @retval true Die korrigierten Befehle wurden an HAL::Motor::set_pwm übergeben.
+ * @retval false Der Betrag der Längsneigung liegt über 45°. Kein neuer Motorbefehl.
+ * @safety Bei false muss der Aufrufer stoppen. Auch bei einer Vorgabe von null
+ * kann der Trimm Radbewegung anfordern. Für Stillstand HAL::Motor::stop verwenden.
  */
-bool update(uint8_t baseSpeed);
+bool update(uint8_t base_pwm);
 
 } // namespace Logic::DriveAssistant

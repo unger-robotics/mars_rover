@@ -12,6 +12,7 @@
  * - Inertia-Kompensierte 180° Wenden bei Hindernissen.
  */
 
+#include "../experiment_guard.h"
 #include "Config.h"
 #include "hal/Actuator.h"
 #include "hal/Motor.h"
@@ -42,10 +43,13 @@ float globalYawAngle = 0.0f;
 /**
  * @brief Führt eine 180° Wende aus und aktualisiert dabei die Odometrie.
  */
-void performTurn180() {
+void perform_turn_180() {
     Serial.println(F(">>> MANÖVER: Wende (180°) <<<"));
     HAL::Motor::stop();
     delay(500);
+    if (!Experiment::check_path() ||
+        HAL::Sensor::get_ultrasonic_distance_cm() >= STOP_DISTANCE_CM)
+        return;
 
     // Wir wollen 180 Grad drehen.
     // Stoppen bei 177.5 Grad (2.5 Grad Trägheit / Inertia)
@@ -53,17 +57,21 @@ void performTurn180() {
     const float stopThreshold = targetDelta - 2.5f;
 
     float turnedAmount = 0.0f;
-    unsigned long lastTime = millis();
+    const uint32_t turn_start_ms = millis();
+    if (!Experiment::check_turn(turn_start_ms))
+        return;
+    unsigned long lastTime = turn_start_ms;
 
-    HAL::Motor::setSpeed(-TURN_SPEED, TURN_SPEED);
+    HAL::Motor::set_pwm(-TURN_SPEED, TURN_SPEED);
 
     while (abs(turnedAmount) < stopThreshold) {
-        HAL::Sensor::imuUpdate();
+        if (!Experiment::check_path() || !Experiment::check_turn(turn_start_ms))
+            return;
         unsigned long now = millis();
         float dt = (now - lastTime) / 1000.0f;
         lastTime = now;
 
-        float rate = HAL::Sensor::getYawRate();
+        float rate = HAL::Sensor::get_yaw_rate_dps();
 
         // 1. Fortschritt der Drehung messen
         turnedAmount += rate * dt;
@@ -73,14 +81,9 @@ void performTurn180() {
             globalYawAngle += rate * dt;
 
         // 3. Odometrie updaten (im Stand, nur Winkel ändert sich)
-        odometry.update(globalYawAngle, dt, HAL::Sensor::getBatteryVoltage(),
+        odometry.update(globalYawAngle, dt, HAL::Sensor::get_battery_voltage_v(),
                         false);
 
-        // Safety check
-        if (abs(HAL::Sensor::getPitch()) > 60.0f) {
-            HAL::Motor::stop();
-            return;
-        }
     }
 
     HAL::Motor::stop();
@@ -99,15 +102,10 @@ void setup() {
     delay(1000);
     Serial.println(F("=== GALAXY RVR: PHASE 1 FINAL ==="));
 
-    HAL::Sensor::init();
-    HAL::Motor::init();
-    HAL::Actuator::init();
+    if (!Experiment::begin(100))
+        return;
     Logic::DriveAssistant::init();
     odometry.reset();
-
-    Serial.println(F("IMU: Kalibrierung..."));
-    HAL::Actuator::setCameraAngle(90);
-    HAL::Sensor::imuCalibrate(100);
 
     Serial.println(F("--> System bereit. Start in 2s..."));
     delay(2000);
@@ -122,20 +120,20 @@ void loop() {
     if (dt > 0.1f)
         dt = 0.0f;
 
-    HAL::Sensor::imuUpdate();
-    HAL::Sensor::ultrasonicUpdate();
+    if (!Experiment::check_path())
+        return;
 
     // Globalen Winkel tracken
-    float yawRate = HAL::Sensor::getYawRate();
+    float yawRate = HAL::Sensor::get_yaw_rate_dps();
     if (abs(yawRate) > 0.3f)
         globalYawAngle += yawRate * dt;
 
     // 2. Logik
-    float dist = HAL::Sensor::getUltrasonicDistance();
+    float dist = HAL::Sensor::get_ultrasonic_distance_cm();
 
     if (dist > 0.1f && dist < STOP_DISTANCE_CM) {
         // Hindernis -> Wenden
-        performTurn180();
+        perform_turn_180();
         lastLoopTime = millis(); // Timer reset nach blockierendem Manöver
     } else {
         // Freie Fahrt -> PID Cruise
@@ -147,7 +145,7 @@ void loop() {
         }
 
         // Odometrie: Wir fahren (isMoving = true)
-        odometry.update(globalYawAngle, dt, HAL::Sensor::getBatteryVoltage(),
+        odometry.update(globalYawAngle, dt, HAL::Sensor::get_battery_voltage_v(),
                         true);
     }
 
@@ -156,11 +154,11 @@ void loop() {
     if (now - lastPrint > 1000) {
         lastPrint = now;
         Serial.print(F("[POS] X:"));
-        Serial.print(odometry.getX(), 0);
+        Serial.print(odometry.get_x_cm(), 0);
         Serial.print(F(" Y:"));
-        Serial.print(odometry.getY(), 0);
+        Serial.print(odometry.get_y_cm(), 0);
         Serial.print(F(" | Bat:"));
-        Serial.print(HAL::Sensor::getBatteryVoltage(), 1);
+        Serial.print(HAL::Sensor::get_battery_voltage_v(), 1);
         Serial.println(F("V"));
     }
 
