@@ -164,3 +164,9 @@ Die Motorseiten stehen im Shield-Text umgekehrt zur Fahrlektion und zu `Pins.h`.
 `make html` erzeugt mit Doxygen die Startseite `docs/doxygen/html/index.html` und ergänzt fehlende Sprungziele im Buchstabenindex. Unter „Requirements“ stehen die Verweise von F1 bis F4 auf Fahrprogramm und Tests. Die generierten PDF- und HTML-Dateien bleiben lokal.
 
 [Beitragsleitfaden](CONTRIBUTING.md) · [Änderungsprotokoll](CHANGELOG.md) · [SunFounder-Kurs auf Deutsch](https://docs.sunfounder.com/projects/galaxy-rvr/de/latest/)
+
+## Nutzungsrechte
+
+Code und CAD-Lernstudie einschließlich Film und Vorschauen bleiben unter MIT. Für sonstige eigene Lehrinhalte ist CC BY 4.0 zusätzlich möglich.
+
+[Lizenz](LICENSE.md) · [Nutzungsrechte](docs/nutzungsrechte.md) · [Drittlizenzen und KI-Mitwirkung](DRITTLIZENZEN.md)
