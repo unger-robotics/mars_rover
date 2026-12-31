@@ -519,8 +519,8 @@ NASA/JPL (2012). *Mars Science Laboratory Landing.* Press Kit, Juli 2012. [Techn
 
 Unger, J. (2026a). *Auftrag für den Lernweg Curiosity.* Projektgespräch vom 30.12.2026. Übernahme aller zwölf Empfehlungen in eine getrennte Planungsfassung V0.2. Die Umsetzung bleibt offen.
 
-Unger, J. (2026b). *Mars-Rover · Anforderungsauftrag V0.2.* 30.12.2026, Git-Stand `b14cfba`. AP0 bis AP10, Versuchsplan MR-01 bis MR-10.
+Unger, J. (2026b). *Mars-Rover · Anforderungsauftrag V0.2.* 30.12.2026, Git-Stand `04864b1`. AP0 bis AP10, Versuchsplan MR-01 bis MR-10.
 
-Unger, J. (2026c). *Mars-Rover · Entwicklerinfo.* 30.12.2026, Git-Stand `b14cfba`. [Softwarestand und Datenfluss](Entwicklerinfo.md), Kapitel 1 und 2.
+Unger, J. (2026c). *Mars-Rover · Entwicklerinfo.* 30.12.2026, Git-Stand `04864b1`. [Softwarestand und Datenfluss](Entwicklerinfo.md), Kapitel 1 und 2.
 
 Unger, J. (2026d). *Vier Konventionen für Fahrzeugtechnik und Robotik.* Ausgabe 3, 28.12.2026. Git-Stand `46c5580` von `schreiben_md_pdf`. [Schreibregeln und gemeinsame Vorlage](https://github.com/unger-robotics/schreiben_md_pdf/tree/46c5580ef1f998968b8119c840de1b566661b634), abgerufen am 30.12.2026.

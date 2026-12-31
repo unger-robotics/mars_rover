@@ -57,7 +57,7 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/en/1
 
 ### ➕ Hinzugefügt (Added)
 
-* **`docs/Robotik-Engineering/`:** neun Notizen zum Ausbau (Raspberry Pi 5, ROS 2, Kamera, Mapping, Chassis), bisher nur auf dem Zweig `feature/phase2-interaction`. Dessen übrige Änderungen stehen seit `485aefe` bereits in `main`.
+* **`docs/Robotik-Engineering/`:** neun Notizen zum Ausbau (Raspberry Pi 5, ROS 2, Kamera, Mapping, Chassis), bisher nur auf dem Zweig `feature/phase2-interaction`. Dessen übrige Änderungen stehen seit `cca8f95` bereits in `main`.
 
 ---
 

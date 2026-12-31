@@ -92,6 +92,6 @@ Codex (2026a). *Curiosity – Vom Mars zur mobilen Robotik.* Anforderungsauftrag
 
 Codex (2026b). [Prüfprotokoll](README.md), MR-02 und Grenzen der Fahrzeugprüfung. GPT-6, OpenAI, 30.12.2026.
 
-Unger, J. (2026a). [Einzelprogramme](../../examples/README.md), [Praxisheft](GalaxyRVR-Praxis.md) und [Messblatt MR-01](../../messungen/README.md). Projektstand `a1e5ea2`, 30.12.2026.
+Unger, J. (2026a). [Einzelprogramme](../../examples/README.md), [Praxisheft](GalaxyRVR-Praxis.md) und [Messblatt MR-01](../../messungen/README.md). Projektstand `b65b2b8`, 30.12.2026.
 
 Unger, J. (2026b). [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md), AP2 bis AP8. Planungsstand vom 30.12.2026.

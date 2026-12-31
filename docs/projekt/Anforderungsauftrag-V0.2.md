@@ -429,7 +429,7 @@ SunFounder (o.\ J. b). *IR Obstacle Avoidance Module.* GalaxyRVR Kit for Arduino
 
 Unger, J. (2026a). *Mars-Rover mit eigener Firmware.* Projektvorgaben vom 30.12.2026 zur Bedienung über iPhone, iPad und Mac und zur Übernahme der zwölf Empfehlungen in eine getrennte Planungsfassung. Der [SunFounder-Kurs](https://docs.sunfounder.com/projects/galaxy-rvr/de/latest/) dient als Ideengeber.
 
-Unger, J. (2026b). *Mars-Rover · Fahrprogramm und Anschlüsse.* Git-Stand `a1e5ea2` vom 30.12.2026, [Projektübersicht](../../README.md), `src/main.cpp`, `src/hal/Sensor.cpp`, `include/Pins.h` und `src/logic/Odometry.cpp`.
+Unger, J. (2026b). *Mars-Rover · Fahrprogramm und Anschlüsse.* Git-Stand `b65b2b8` vom 30.12.2026, [Projektübersicht](../../README.md), `src/main.cpp`, `src/hal/Sensor.cpp`, `include/Pins.h` und `src/logic/Odometry.cpp`.
 
 Unger, J. (2026c). *GalaxyRVR · Versuche und Messplan.* [Praxisheft](GalaxyRVR-Praxis.md), MR-01 bis MR-03, und [Messblatt MR-01](../../messungen/README.md), Stand 30.12.2026.
 

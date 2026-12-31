@@ -8,9 +8,9 @@
 
 **[Lernweg Curiosity V0.2](Anforderungsauftrag-Curiosity-V0.2.md).** Die zwölf Lernmodule C01 bis C12 enthalten 36 geplante fachliche Prüffälle. Die 95 Rechnertests prüfen die vorhandene Fahrsoftware. Sie erfüllen keinen dieser Lernnachweise. Die [Curiosity-Vorfassung V0.1](Anforderungsauftrag-Curiosity-V0.1.md) bleibt zum Vergleich erhalten.
 
-**Abgrenzung zum [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md).** Der geprüfte Fahrprogrammstand ist `a1e5ea2`. Die Fehlerkennungen F1 bis F4 sind von F-01 bis F-20 im Entwurf unabhängig. AP0 bis AP10, der gesperrte Neustart, das Dashboard, die Assistenz und die automatischen Fahrfunktionen haben noch keine Abnahme. Die [Vorfassung V0.1](Anforderungsauftrag-V0.1.md) bleibt erhalten.
+**Abgrenzung zum [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md).** Der geprüfte Fahrprogrammstand ist `b65b2b8`. Die Fehlerkennungen F1 bis F4 sind von F-01 bis F-20 im Entwurf unabhängig. AP0 bis AP10, der gesperrte Neustart, das Dashboard, die Assistenz und die automatischen Fahrfunktionen haben noch keine Abnahme. Die [Vorfassung V0.1](Anforderungsauftrag-V0.1.md) bleibt erhalten.
 
-Ausgangsstand war [0d8ca8c auf main](https://github.com/unger-robotics/mars_rover/tree/0d8ca8c28f5fb3be0e4d8e70666c4dd76f55bfaf) mit den lokalen Tests vom 29.12.2026. Am 30.12.2026 gab es drei getrennte Vergleiche.
+Ausgangsstand war [38b3b6d auf main](https://github.com/unger-robotics/mars_rover/tree/38b3b6d2f6538c11331fe228ce838597faf304e9) mit den lokalen Tests vom 29.12.2026. Am 30.12.2026 gab es drei getrennte Vergleiche.
 
 1. **Sensorfehler.** F1 bis F3 ließen sich vor der Korrektur reproduzieren. Die erste Tabelle zeigt die Wirkung der Änderungen in [main.cpp](../../src/main.cpp), [Sensor.h](../../src/hal/Sensor.h) und [Sensor.cpp](../../src/hal/Sensor.cpp).
 2. **Konventionen.** Der bereits korrigierte Stand mit 23 bestandenen Tests, 36 Namenshinweisen und 22 Doxygen-Warnungen diente als Vergleich für die Umbenennung, die überarbeiteten Kommentare und vier weitere Tests.
@@ -298,7 +298,7 @@ Die Dokumentprüfung und die Rechnertests ergeben keine Fahrzeugabnahme. In dies
 
 ### Dokumentprüfung zum Lernweg Curiosity V0.2 am 30.12.2026
 
-**Ausgangsstand** · `b14cfba` auf `main`. Die Markdown-Fassungen des Lernwegs V0.1 und V0.2 wurden mit ihren vor der Einbindung ermittelten SHA-256-Prüfsummen verglichen. Beide Texte blieben unverändert.
+**Ausgangsstand** · `04864b1` auf `main`. Die Markdown-Fassungen des Lernwegs V0.1 und V0.2 wurden mit ihren vor der Einbindung ermittelten SHA-256-Prüfsummen verglichen. Beide Texte blieben unverändert.
 
 | Prüfung | Beobachtung |
 |:---|:---|

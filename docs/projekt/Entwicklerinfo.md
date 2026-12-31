@@ -10,7 +10,7 @@ tags: [C++, PlatformIO, Curiosity, Tests, Dokumentation]
 
 \setstretch{1.15}\renewcommand{\arraystretch}{1.16}\setlength{\parskip}{4pt}
 
-**Dokumentstand 1.1.** Softwarebasis ist `a1e5ea2` auf `main`. Der [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md) plant Kameraanbindung, Dashboard und Fahrmodi M1 bis M4. Der Lernweg Curiosity hat einen eigenen Auftrag V0.2.
+**Dokumentstand 1.1.** Softwarebasis ist `b65b2b8` auf `main`. Der [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md) plant Kameraanbindung, Dashboard und Fahrmodi M1 bis M4. Der Lernweg Curiosity hat einen eigenen Auftrag V0.2.
 
 > [!warning] Unterschied beim Neustart
 >
@@ -32,7 +32,7 @@ tags: [C++, PlatformIO, Curiosity, Tests, Dokumentation]
 
 # Wie greifen die Module ineinander?
 
-**Vorhandener Datenfluss** (Unger 2026a, Arbeitsstand `a1e5ea2`)
+**Vorhandener Datenfluss** (Unger 2026a, Arbeitsstand `b65b2b8`)
 
 | Ort | Verantwortung und Grenze |
 |:------------------------|:--------------------------------------------|
@@ -125,6 +125,6 @@ Codex (2026a). *Curiosity – Vom Mars zur mobilen Robotik.* Anforderungsauftrag
 
 Codex (2026b). [Prüfprotokoll](README.md), MR-02, Konventionen und Bauproben. GPT-6, OpenAI, 30.12.2026.
 
-Unger, J. (2026a). [Projektquellen](../../README.md), [Buildprofile](../../platformio.ini) und [Beispiele](../../examples/README.md). Git-Stand `a1e5ea2`.
+Unger, J. (2026a). [Projektquellen](../../README.md), [Buildprofile](../../platformio.ini) und [Beispiele](../../examples/README.md). Git-Stand `b65b2b8`.
 
 Unger, J. (2026b). Mars-Rover, Entwicklungsumgebung auf dem Mac und Firmware-Auftrag V0.2. Stand 30.12.2026.
