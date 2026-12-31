@@ -18,7 +18,7 @@ Die Kernkomponenten sind nach ihrer funktionalen Rolle im System gegliedert.
 - Logikspannung: $V_\text{logic} = 5\,\mathrm{V}$
 - Rolle: Hauptsteuergerät, führt den C\+\+-Code aus.
 
-![Arduino Uno R3 pinout](./Arduino-Uno-R3.png)
+[Arduino UNO R3 – Board und Pinbelegung](https://docs.arduino.cc/hardware/uno-rev3/)
 
 **GalaxyRVR Shield**
 

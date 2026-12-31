@@ -150,7 +150,7 @@ Die Motorseiten stehen im Shield-Text umgekehrt zur Fahrlektion und zu `Pins.h`.
 | [messungen](messungen/README.md) | CSV-Vorlage und Auswertungsregeln |
 | [docs/projekt](docs/projekt/README.md) und [docs/konventionen](docs/konventionen/) | Prüfbericht, Versuche und die vier Leitfäden aus [schreiben_md_pdf](https://github.com/unger-robotics/schreiben_md_pdf/tree/46c5580ef1f998968b8119c840de1b566661b634/docs/konventionen) |
 | [cad](cad/) | Lernmodell, Zeichnungen, FEM, Animation, Simulation, Quellen und Prüfbericht |
-| [docs/hardware](docs/hardware/), [Datenblätter](docs/datasheets/), [Bilder](docs/images/) | Hardware-Notizen und Referenzen. Bei Widersprüchen Stand und Revision prüfen. |
+| [docs/hardware](docs/hardware/), [Quellen](docs/hardware/QUELLEN.md) | Hardware-Notizen und Referenzen. Bei Widersprüchen Stand und Revision prüfen. |
 | [docs/steam](docs/steam/), [Robotik-Engineering](docs/Robotik-Engineering/), [Archiv](docs/archive/) | Frühere Lernphasen, Ausbauideen zu Kamera, Pi und ROS 2 sowie Lektionscode |
 
 ## Bauen und dokumentieren
