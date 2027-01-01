@@ -134,6 +134,10 @@ ifeq ($(NOTIZ),$(LERNBLATT))
 	@LC_ALL=C pdfinfo "$(SATZ)/$(NOTIZ).pdf" | awk \
 	  '/^Pages:/ {pages=$$2} /^Page size:/ {a4=($$0 ~ /\(A4\)/ && $$3 < $$5)} \
 	  END {if (pages!=1 || !a4) {print "Lernübersicht muss genau eine A4-Hochformatseite haben."; exit 1}}'
+else ifeq ($(NOTIZ),docs/projekt/Entwicklerinfo)
+	@# Die Downloadtitel sollen direkt anklickbar bleiben. Der Vorlagenfilter verschiebt Weblinks in Fußnoten.
+	@printf '%s\n' 'PANDOC_OPTS := $$(filter-out --lua-filter=$$(FILTER_LINKS),$$(PANDOC_OPTS))' | \
+	  $(MAKE) -s -B -C $(SATZ) -f Makefile -f - $(NOTIZ).pdf
 else
 	@$(MAKE) -s -B -C $(SATZ) $(NOTIZ).pdf
 endif

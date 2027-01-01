@@ -6,7 +6,7 @@ kanban.board: "Mars Rover"
 
 # GalaxyRVR · Mars-Rover mit Arduino Uno
 
-**[Dokumentation](docs/README.md) · [Benutzerinfo](docs/projekt/Benutzerinfo.md) · [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) · [Lernübersicht auf einer DIN-A4-Seite](docs/projekt/Lernübersicht_eine-seite-din-a4.md)**
+**[Dokumentation](docs/README.md) · [Benutzerinfo](docs/projekt/Benutzerinfo.md) · [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) · [Lernübersicht auf einer DIN-A4-Seite](docs/projekt/Lernübersicht_eine-seite-din-a4.md) · [PDF-Downloads](#pdf-downloads-im-messlabor)**
 
 **Heute verfügbar.** Die Fahrfirmware für Uno und den alternativen XIAO-Aufbau regelt die Geradeausfahrt, schätzt den Weg und überwacht eine 180°-Wende. Die 95 lokalen Testläufe prüfen die Software am Rechner. Der Fahrzeugtest steht aus.
 
@@ -29,6 +29,21 @@ Links steigt ein Rad auf ein 25 mm hohes Hindernis. Die Schwinge dreht sich um 8
 Die [unabhängige Lernstudie](cad/README.md) nutzt eigene Blechkonturen. Alle Kräfte, Spannungen und Winkel sind berechnet. Maße und Material am Fahrzeug sind noch ungeprüft. Die Studie hat keine Fertigungsfreigabe.
 
 [FreeCAD](cad/Mars-Rover.FCStd?raw=true) · [STEP](cad/Mars-Rover.step?raw=true) · [Drei A3-Blätter](cad/Mars-Rover-Zeichnung-A3.pdf) · [FEM](cad/README.md#was-gerechnet-ist) · [Blender](cad/Blender/) · [Offline-Simulation](cad/Simulation/Mars-Rover-Simulation.html?raw=true) · [Lizenz und Herkunft](cad/LICENSE.md)
+
+## PDF-Downloads im Messlabor
+
+Ein Klick auf einen Titel startet den PDF-Download aus dem Messlabor. Für den Einstieg genügt die einseitige Lernübersicht. Die beiden Aufträge in V0.1 stehen zum Vergleich im Archiv.
+
+| Aktuelle Ausgabe | Seiten | Archiv |
+|---|---:|---|
+| [Lernübersicht](https://www.messlabor.cloud/mars-rover/pdf/lernuebersicht.pdf) | 1 | — |
+| [Benutzerinfo](https://www.messlabor.cloud/mars-rover/pdf/benutzerinfo.pdf) | 4 | — |
+| [Entwicklerinfo](https://www.messlabor.cloud/mars-rover/pdf/entwicklerinfo.pdf) | 5 | — |
+| [GalaxyRVR-Praxis](https://www.messlabor.cloud/mars-rover/pdf/galaxyrvr-praxis.pdf) | 5 | — |
+| [Firmware-Auftrag V0.2](https://www.messlabor.cloud/mars-rover/pdf/firmware-v0-2.pdf) | 18 | [Firmware V0.1 · 8 Seiten](https://www.messlabor.cloud/mars-rover/pdf/firmware-v0-1.pdf) |
+| [Curiosity-Lernweg V0.2](https://www.messlabor.cloud/mars-rover/pdf/curiosity-v0-2.pdf) | 21 | [Curiosity V0.1 · 12 Seiten](https://www.messlabor.cloud/mars-rover/pdf/curiosity-v0-1.pdf) |
+
+Für relative Links auf Quellcode, Messvorlagen und Markdown-Dateien die PDFs im vollständigen Repository unter [`docs/projekt/`](docs/projekt/) öffnen.
 
 ## Wenn der Rover stehen bleibt
 
@@ -165,7 +180,7 @@ Die Motorseiten stehen im Shield-Text umgekehrt zur Fahrlektion und zu `Pins.h`.
 
 `make doku` erzeugt die HTML-Dokumentation und sechs PDFs mit der Projektvorlage `schreiben_md_pdf`. `make curiosity` baut den Lernweg V0.2 und `make auftrag` den Firmware-Auftrag V0.2. `make lernuebersicht` prüft das Lernblatt auf genau eine DIN-A4-Seite im Hochformat. Die [Entwicklerinfo](docs/projekt/Entwicklerinfo.md) nennt alle Einzelziele und Voraussetzungen.
 
-`make html` erzeugt mit Doxygen die Startseite `docs/doxygen/html/index.html` und ergänzt fehlende Sprungziele im Buchstabenindex. Unter „Requirements“ stehen die Verweise von F1 bis F4 auf Fahrprogramm und Tests. Die generierten PDF- und HTML-Dateien bleiben lokal.
+`make html` erzeugt mit Doxygen die Startseite `docs/doxygen/html/index.html` und ergänzt fehlende Sprungziele im Buchstabenindex. Unter „Requirements“ stehen die Verweise von F1 bis F4 auf Fahrprogramm und Tests. Die HTML-Ausgabe bleibt lokal. Die sechs aktuellen PDFs und beide Archivfassungen sind in Git versioniert und im Messlabor verfügbar.
 
 [Beitragsleitfaden](CONTRIBUTING.md) · [Änderungsprotokoll](CHANGELOG.md) · [SunFounder-Kurs auf Deutsch](https://docs.sunfounder.com/projects/galaxy-rvr/de/latest/)
 

@@ -6,11 +6,11 @@ tags: [C++, PlatformIO, Curiosity, Tests, Dokumentation]
 
 # Welcher Stand ist lauffähig?
 
-**KI:** GPT-6 (Codex) · **Version:** 2026-12-30
+**KI:** GPT-6 (Codex) · **Version:** 2027-01-02
 
 \setstretch{1.15}\renewcommand{\arraystretch}{1.16}\setlength{\parskip}{4pt}
 
-**Dokumentstand 1.1.** Softwarebasis ist `b65b2b8` auf `main`. Der [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md) plant Kameraanbindung, Dashboard und Fahrmodi M1 bis M4. Der Lernweg Curiosity hat einen eigenen Auftrag V0.2.
+**Dokumentstand 1.2.** Softwarebasis ist `b65b2b8` auf `main`. Der [Firmware-Auftrag V0.2](Anforderungsauftrag-V0.2.md) plant Kameraanbindung, Dashboard und Fahrmodi M1 bis M4. Der Lernweg Curiosity hat einen eigenen Auftrag V0.2.
 
 > [!warning] Unterschied beim Neustart
 >
@@ -98,11 +98,13 @@ Der installierte AVR-G++ 7.3.0 für x86_64 ließ sich auf diesem ARM-Mac nicht s
 
 **Bei abweichenden Ergebnissen.** Das betroffene Ziel einzeln wiederholen. Board, ersten Fehler, Compiler, Abhängigkeiten und lokale Änderungen festhalten. Erst nach Klärung die anderen Ziele vergleichen. Die vier Profile stehen unter `.pio/build/`, die elf Beispiele unter `.pio/examples/build/`.
 
+**Werkzeugpfade.** Den Pfad zu clang-tidy bei Bedarf über `CLANG_TIDY` angeben. Die Protokolle stehen unter `.pio/konventionen/`. Für die PDFs erwartet Make den Klon von `schreiben_md_pdf` unter `../../../latex/schreiben_md_pdf_github` relativ zur Projektwurzel. Mit `VORLAGE` lässt sich ein anderer Pfad angeben.
+
 \newpage
 
 # Wie prüfe ich eine Änderung?
 
-Die [vier Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md) liegen als Kopien aus `schreiben_md_pdf` vor. Die Vergleichsbasis ist der im `Makefile` festgelegte Git-Stand `7edb8b3`. Der lokale Vorlagenklon liegt standardmäßig unter `../../../latex/schreiben_md_pdf_github` relativ zur Projektwurzel. Alternativ `VORLAGE` beim Make-Aufruf auf den Klon setzen.
+Das `Makefile` prüft die [vier Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md) gegen den Stand `7edb8b3` von `schreiben_md_pdf`.
 
 | Ziel | Umfang |
 |:---------------------------|:-------------------------------------------|
@@ -115,9 +117,17 @@ Die [vier Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Stand
 | `make lernuebersicht` | Lernblatt setzen und genau eine Seite im Format DIN A4 prüfen. |
 | `make doku` | HTML und die sechs aktuellen PDFs erzeugen. |
 
-**Bei fehlenden Werkzeugen.** Den Pfad zu clang-tidy bei Bedarf über `CLANG_TIDY` angeben. Die Protokolle stehen unter `.pio/konventionen/`.
+**Vor dem Commit** die Auswahl mit `git diff --cached --stat` und `git diff --cached --check` prüfen. Doxygen-Ausgabe und persönliche Messreihen bleiben lokal.
 
-**Vor einer Veröffentlichung.** Umfang in `git diff --cached --stat` prüfen und `git diff --cached --check` auswerten. Nur Quelltexte, Markdown, Vorlagen und deklarierte Projektdaten übernehmen. Erzeugte PDFs, Doxygen-Ausgabe und persönliche Messreihen bleiben lokal.
+# PDF-Downloads im Messlabor
+
+**Einstieg** · [Lernübersicht](https://www.messlabor.cloud/mars-rover/pdf/lernuebersicht.pdf) · [Benutzerinfo](https://www.messlabor.cloud/mars-rover/pdf/benutzerinfo.pdf) · [Entwicklerinfo](https://www.messlabor.cloud/mars-rover/pdf/entwicklerinfo.pdf) · [GalaxyRVR-Praxis](https://www.messlabor.cloud/mars-rover/pdf/galaxyrvr-praxis.pdf)
+
+**Aktuelle Aufträge** · [Firmware V0.2](https://www.messlabor.cloud/mars-rover/pdf/firmware-v0-2.pdf) · [Curiosity-Lernweg V0.2](https://www.messlabor.cloud/mars-rover/pdf/curiosity-v0-2.pdf)
+
+**Archiv** · [Firmware V0.1](https://www.messlabor.cloud/mars-rover/pdf/firmware-v0-1.pdf) · [Curiosity-Lernweg V0.1](https://www.messlabor.cloud/mars-rover/pdf/curiosity-v0-1.pdf)
+
+Die acht PDFs sind in `docs/projekt/` versioniert. Nach dem Push das Messlabor aktualisieren und die SHA-256-Prüfsummen der [Downloads](https://www.messlabor.cloud/#mars-rover) mit den Dateien aus `origin/main` vergleichen.
 
 # Quellen
 
