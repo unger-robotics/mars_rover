@@ -1,6 +1,6 @@
 # Die Prüfung ist lokal. Keines dieser Ziele überträgt Firmware.
 VORLAGE ?= $(abspath ../../../latex/schreiben_md_pdf_github)
-STAND := 46c5580ef1f998968b8119c840de1b566661b634
+STAND := 7edb8b388b6415de7a03ea506e2b4766c46c6655
 NOTIZ := docs/projekt/GalaxyRVR-Praxis
 AUFTRAG := docs/projekt/Anforderungsauftrag-V0.2
 CURIOSITY := docs/projekt/Anforderungsauftrag-Curiosity-V0.2

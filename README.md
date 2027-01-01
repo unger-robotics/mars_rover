@@ -86,6 +86,10 @@ make fehlerfaelle
 
 MR-01 bis MR-10 sind optionale Versuche am GalaxyRVR. Die [Lernübersicht](docs/projekt/Lernübersicht_eine-seite-din-a4.md) ordnet sie den Lernmodulen zu. Die [Roadmap](docs/steam/Roadmap.md) nennt die Voraussetzungen am Fahrzeug. Für beide Entwürfe stehen Umsetzung und Abnahme aus.
 
+**[Arbeitsplan zur KI-Auswertung am GalaxyRVR](docs/projekt/Arbeitsplan-KI-GalaxyRVR.md) (Entwurf).** Am Beispiel von MR-01 zeigt der Plan, wie sich die Vorschläge der KI anhand der Rohmesswerte unabhängig prüfen lassen. Die KI erhält kein Fahrrecht.
+
+[KI-Planung für Roboterarm, Mars-Rover und AMR · Kurzfassung V0.2](docs/projekt/Gesamtuebersicht-KI-Robotik-V0.2.md)
+
 ## Fahrprogramm
 
 1. **Hardware.** [Motor](src/hal/Motor.cpp) setzt die PWM-Befehle für je drei Motoren pro Seite. [Sensor](src/hal/Sensor.cpp) verarbeitet Ultraschall, Akkuspannung und MPU6050. [Actuator](src/hal/Actuator.cpp) bedient die Kameraneigung und am Uno zusätzlich das Licht.
@@ -148,7 +152,7 @@ Die Motorseiten stehen im Shield-Text umgekehrt zur Fahrlektion und zu `Pins.h`.
 | [test/host](test/host/) | Reproduzierbare Tests am Entwicklungsrechner |
 | [examples](examples/README.md) | Elf getrennt baubare Einzelprogramme, nach Boards, Sensoren, Diagnose und Fahrversuchen getrennt |
 | [messungen](messungen/README.md) | CSV-Vorlage und Auswertungsregeln |
-| [docs/projekt](docs/projekt/README.md) und [docs/konventionen](docs/konventionen/) | Prüfbericht, Versuche und die vier Leitfäden aus [schreiben_md_pdf](https://github.com/unger-robotics/schreiben_md_pdf/tree/46c5580ef1f998968b8119c840de1b566661b634/docs/konventionen) |
+| [docs/projekt](docs/projekt/README.md) und [docs/konventionen](docs/konventionen/) | Prüfbericht, Versuche und die vier Leitfäden aus [schreiben_md_pdf](https://github.com/unger-robotics/schreiben_md_pdf/tree/7edb8b388b6415de7a03ea506e2b4766c46c6655/docs/konventionen) |
 | [cad](cad/) | Lernmodell, Zeichnungen, FEM, Animation, Simulation, Quellen und Prüfbericht |
 | [docs/hardware](docs/hardware/), [Quellen](docs/hardware/QUELLEN.md) | Hardware-Notizen und Referenzen. Bei Widersprüchen Stand und Revision prüfen. |
 | [docs/steam](docs/steam/), [Robotik-Engineering](docs/Robotik-Engineering/), [Archiv](docs/archive/) | Frühere Lernphasen, Ausbauideen zu Kamera, Pi und ROS 2 sowie Lektionscode |
@@ -167,6 +171,6 @@ Die Motorseiten stehen im Shield-Text umgekehrt zur Fahrlektion und zu `Pins.h`.
 
 ## Nutzungsrechte
 
-Code und CAD-Lernstudie einschließlich Film und Vorschauen bleiben unter MIT. Für sonstige eigene Lehrinhalte ist CC BY 4.0 zusätzlich möglich.
+Eigener Code steht unter [MIT](LICENSE-MIT). Die [CAD-Lernstudie](cad/LICENSE.md) einschließlich Film und Vorschauen bleibt für die eigenen Anteile unter MIT. Für sonstige eigene Lehrinhalte gilt zusätzlich [CC BY 4.0](LICENSE-CC-BY-4.0).
 
-[Lizenz](LICENSE.md) · [Nutzungsrechte](docs/nutzungsrechte.md) · [Drittlizenzen und KI-Mitwirkung](DRITTLIZENZEN.md)
+[Geltungsbereiche und Ausnahmen](LIZENZ.md) · [Nutzungsrechte](docs/nutzungsrechte.md) · [Drittlizenzen und KI-Mitwirkung](DRITTLIZENZEN.md)

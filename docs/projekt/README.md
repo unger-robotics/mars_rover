@@ -105,7 +105,7 @@ Jeder Fall startet als eigener Prozess mit der echten `setup`- und `loop`-Implem
 
 ## Vier Leitfäden
 
-Die vier Markdown-Dateien in [docs/konventionen](../konventionen/) sind unveränderte Kopien aus [schreiben_md_pdf, Commit 46c5580](https://github.com/unger-robotics/schreiben_md_pdf/tree/46c5580ef1f998968b8119c840de1b566661b634/docs/konventionen), Ausgabe 3 vom 28.12.2026. Texte von Jan Unger unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Die [Lizenz der Vorlage](https://github.com/unger-robotics/schreiben_md_pdf/blob/46c5580ef1f998968b8119c840de1b566661b634/LICENSE) gilt für diese Kopien. Die übrigen Repository-Dateien behalten ihre bisherigen Lizenzbedingungen.
+Die vier Markdown-Dateien in [docs/konventionen](../konventionen/) sind unveränderte Kopien aus [schreiben_md_pdf, Commit 7edb8b3](https://github.com/unger-robotics/schreiben_md_pdf/tree/7edb8b388b6415de7a03ea506e2b4766c46c6655/docs/konventionen), Ausgabe 3 vom 28.12.2026. Texte von Jan Unger unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Die [Lizenz der Vorlage](https://github.com/unger-robotics/schreiben_md_pdf/blob/7edb8b388b6415de7a03ea506e2b4766c46c6655/LICENSE) gilt für diese Kopien. Die übrigen Repository-Dateien behalten ihre bisherigen Lizenzbedingungen.
 
 | Leitfaden | Ergebnis und Folgerung |
 |:---|:---|

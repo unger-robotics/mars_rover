@@ -120,4 +120,4 @@ SunFounder (o.\ J. e). *Unleashing Mars Rover Mobility.* Vorwärtsfahrt mit vier
 
 Unger, J. (2026a). *GalaxyRVR, Firmware und Projektnotizen.* [Quellstand 38b3b6d](https://github.com/unger-robotics/mars_rover/tree/38b3b6d2f6538c11331fe228ce838597faf304e9), geprüft am 29.12.2026.
 
-Unger, J. (2026b). *Vier Projektleitfäden für Fahrzeugtechnik und Robotik.* Ausgabe 3, 28.12.2026. [Konventionen](https://github.com/unger-robotics/schreiben_md_pdf/tree/46c5580ef1f998968b8119c840de1b566661b634/docs/konventionen), geprüft am 29.12.2026.
+Unger, J. (2026b). *Vier Projektleitfäden für Fahrzeugtechnik und Robotik.* Ausgabe 3, 28.12.2026. [Konventionen](https://github.com/unger-robotics/schreiben_md_pdf/tree/7edb8b388b6415de7a03ea506e2b4766c46c6655/docs/konventionen), geprüft am 29.12.2026.

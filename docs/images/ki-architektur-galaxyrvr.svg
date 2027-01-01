@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="688" viewBox="0 0 980 688" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title description" xml:lang="de">
+  <title id="title">MARS-ROVER  /  GALAXYRVR  /  MR-01 · Wie wird ein fehlendes Echo gewertet?</title>
+  <desc id="description">Künstliches Beispiel. Der KI-Planer prüft eine Zeile des Messblatts ohne Fahrrecht. Der Eintrag no_echo erfordert leere Felder für Pulsdauer und Abstand. Der Ausfall ist richtig gezählt. Der Materialvergleich bleibt offen.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; font-size: 20px; fill: #142f45; }
+      .over { font-size: 16px; font-weight: bold; letter-spacing: 1.65px; }
+      .title { font-size: 34px; font-weight: bold; }
+      .explain { font-size: 17px; }
+      .sub { font-size: 25px; font-weight: bold; }
+      .label { font-size: 22px; font-weight: bold; }
+      .api { font-family: Menlo, Consolas, monospace; font-size: 24px; font-weight: bold; }
+      .note { font-size: 19px; fill: #394f63; }
+      .muted { fill: #496174; }
+      .blue { fill: #155e9a; }
+      .teal { fill: #006c61; }
+      .danger { fill: #a23527; }
+      .amber { fill: #8a5209; }
+      .paper { fill: #fff; }
+      .band { fill: #f0f5f8; }
+      .rule { stroke: #c4d2dc; }
+      .edge { stroke: #274962; }
+      .wire { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+      .read { stroke: #22679c; }
+      .write { stroke: #00796c; }
+      .compare { stroke: #4a697e; }
+      .plate { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke: #28485e; fill: #fff; }
+      .case { fill: #d3e2ec; }
+      .shade { fill: #91afc3; }
+      .navy { fill: #1c3e55; }
+      .tire { fill: #213747; stroke: #142e41; }
+      .pearl { fill: #f7fbfc; }
+      .turq { fill: #0e9688; }
+      .aqua { fill: #d4eee9; }
+      .signal { fill: #ffbf5d; }
+      .peg { fill: #e85a43; stroke: #9e3327; }
+      .tiny { font-family: Menlo, Consolas, monospace; font-size: 16px; font-weight: bold; fill: #243d55; }
+      @media (prefers-color-scheme: dark) {
+        .paper { fill: #101f2d; }
+        .band { fill: #172d40; }
+        .rule { stroke: #35566d; }
+        text { fill: #f4f8fa; }
+        .note, .muted { fill: #c5d6e0; }
+        .blue { fill: #8acbfe; }
+        .teal { fill: #6de1cb; }
+        .danger { fill: #ffad9c; }
+        .amber { fill: #ffd28b; }
+        .read { stroke: #8acbfe; }
+        .write { stroke: #6de1cb; }
+        .compare { stroke: #b6d0df; }
+        .tiny { fill: #243d55; }
+      }
+    </style>
+    <marker id="arrow-read" markerWidth="15" markerHeight="18" viewBox="0 0 15 18" refX="12" refY="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2 2L12 9L2 16" class="wire read"/>
+    </marker>
+    <marker id="arrow-write" markerWidth="15" markerHeight="18" viewBox="0 0 15 18" refX="12" refY="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2 2L12 9L2 16" class="wire write"/>
+    </marker>
+    <marker id="arrow-compare" markerWidth="15" markerHeight="18" viewBox="0 0 15 18" refX="12" refY="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2 2L12 9L2 16" class="wire compare"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="980" height="688"/>
+  <rect class="band" y="365" width="980" height="323"/>
+  <text class="over blue" x="34" y="37" text-anchor="start">MARS-ROVER  /  GALAXYRVR  /  MR-01</text>
+  <text class="over muted" x="946" y="37" text-anchor="end">ARCHITEKTUR  ·  ENTWURF</text>
+  <text class="title" x="34" y="81" text-anchor="start">Wie wird ein fehlendes Echo gewertet?</text>
+  <path class="rule" d="M34 103H946M0 365H980" stroke-width="1.5"/>
+  <!-- Der Planer liest drei Arten von Information. -->
+  <text class="api blue" x="34" y="145" text-anchor="start">spec</text>
+  <text class="explain muted" x="111" y="144" text-anchor="start">Vorgabe</text>
+  <text class="input" x="34" y="173" text-anchor="start">Abstände in Millimetern.</text>
+  <text class="api blue" x="34" y="226" text-anchor="start">status</text>
+  <text class="explain muted" x="138" y="225" text-anchor="start">Zustand</text>
+  <text class="input" x="34" y="254" text-anchor="start">Einzelprüfung läuft.</text>
+  <text class="api blue" x="34" y="307" text-anchor="start">observe</text>
+  <text class="explain muted" x="151" y="306" text-anchor="start">Beobachtung</text>
+  <text class="input" x="34" y="335" text-anchor="start">Meldung „Kein Echo“.</text>
+  <path d="M273 148H297Q310 148 310 161V296Q310 309 297 309H273" class="wire read"/>
+  <path class="wire read" d="M273 229H360" marker-end="url(#arrow-read)"/>
+  <circle cx="310" cy="229" r="4.3" class="blue"/>
+  <g transform="translate(359 141)" class="plate">
+    <path d="M17 7 Q17 1 24 1 H164 Q171 1 171 8 V104 H17Z" class="navy"/>
+    <rect x="24" y="9" width="140" height="87" rx="3" class="pearl" stroke="none"/>
+    <circle cx="94" cy="5" r="1.5" fill="#afcee2" stroke="none"/>
+    <path d="M17 104H171L188 125Q187 131 181 131H7Q1 131 0 125Z" class="shade"/>
+    <path d="M17 104H171L188 124H0Z" class="case"/>
+    <path d="M30 109H158M25 114H163" stroke="#688ba3" stroke-width="2.8" stroke-dasharray="6 4"/>
+    <path d="M75 118H113L116 123H72Z" fill="#edf6fa" stroke="#8ba8b7" stroke-width="1.3"/>
+    <g transform="translate(24 9)" stroke-width="1.5">
+      <rect x="11" y="11" width="118" height="65" rx="2" fill="#fff" stroke="#7f9eae"/>
+      <path class="navy" stroke="none" d="M11 11H129V25H11Z"/>
+      <path class="aqua" stroke="none" d="M12 42H128V59H12Z"/>
+      <path d="M11 42H129M11 59H129M45 25V76M87 25V76" stroke="#9eb8c9"/>
+      <path d="M19 18H33M54 18H71M97 18H117" stroke="#d3eaf0" stroke-width="3"/>
+      <path d="M19 33H32M19 50H32M19 67H32 M53 33H77M53 67H77" stroke="#5c798c" stroke-width="3"/>
+      <path d="M99 33L103 37L113 29M99 67L103 71L113 63" fill="none" stroke="#087264" stroke-width="3"/>
+      <path d="M99 50H115" stroke="#99510f" stroke-width="3"/>
+    </g>
+  </g>
+  <text class="label" x="453" y="306" text-anchor="middle">KI-Auswertung</text>
+  <text class="note" x="453" y="333" text-anchor="middle">Ohne Fahrrecht</text>
+  <!-- Vorschlag und Abschlussmeldung haben unterschiedliche Bedeutungen. -->
+  <path d="M547 229H580" class="wire write"/>
+  <path class="wire write" d="M580 229V162Q580 149 593 149H617" marker-end="url(#arrow-write)"/>
+  <path class="wire write" d="M580 229V260Q580 273 593 273H617" marker-end="url(#arrow-write)"/>
+  <circle cx="580" cy="229" r="4.3" class="teal"/>
+  <text class="api teal" x="637" y="157" text-anchor="start">act</text>
+  <text class="explain muted" x="700" y="156" text-anchor="start">Vorschlag</text>
+  <text class="input" x="637" y="187" text-anchor="start">Eine Messzeile prüfen.</text>
+  <text class="note" x="637" y="214" text-anchor="start">Referenzabstand 150 mm.</text>
+  <text class="api teal" x="637" y="280" text-anchor="start">finish</text>
+  <text class="explain muted" x="742" y="279" text-anchor="start">Planungsende</text>
+  <text class="input" x="637" y="310" text-anchor="start">KI meldet einen Ausfall.</text>
+  <text class="note" x="637" y="337" text-anchor="start">Materialvergleich bleibt offen.</text>
+  <!-- Das Urteil beruht auf einer eigenen Beobachtung oder Referenzrechnung. -->
+  <text class="sub" x="34" y="408" text-anchor="start">Unabhängige Prüfung der Messzeile</text>
+  <text class="over muted" x="946" y="406" text-anchor="end">BEISPIELDATEN</text>
+  <g transform="translate(52 427)" class="plate">
+    <g transform="translate(0 1)">
+      <path d="M21 71L55 52L207 66L200 87L175 105L41 95Z" class="navy"/>
+      <ellipse cx="179" cy="104" rx="22" ry="25" class="tire"/>
+      <path d="M16 65L68 42L210 62L151 92Z" class="case"/>
+      <path d="M16 65V79L151 107V92Z" class="signal"/>
+      <path d="M151 92V107L210 78V62Z" fill="#e5a749"/>
+      <path d="M33 59L72 45L131 52L99 70Z" class="navy"/>
+      <path d="M44 57L100 65M58 52L112 60M70 47L124 55M89 48L61 62M109 51L79 65" stroke="#91afc3" stroke-width="1.3"/>
+      <path d="M111 57V34L137 35V61Z" class="shade"/>
+      <path d="M124 38L153 19V48L124 66Z" class="case"/>
+      <path d="M104 21L128 7L154 16L128 31Z" class="shade"/>
+      <path d="M104 21L128 31V59L104 50Z" class="navy"/>
+      <path d="M128 31L154 16V44L128 59Z" class="turq"/>
+      <ellipse cx="141" cy="37" rx="9" ry="11" transform="rotate(22 141 37)" class="navy"/>
+      <ellipse cx="141" cy="37" rx="5" ry="6" class="shade"/>
+      <circle cx="143" cy="34" r="2.5" class="pearl" stroke="none"/>
+      <path d="M157 61L199 40L208 44L164 67Z" class="case"/>
+      <path d="M157 61L164 67V93L157 89Z" class="navy"/>
+      <path d="M164 67L208 44V71L164 93Z" class="turq"/>
+      <g transform="matrix(.92 -.46 0 1 175 74)">
+        <circle cx="1" cy="0" r="10" class="pearl"/><circle cx="4" cy="0" r="8" class="case"/><circle cx="4" cy="0" r="5" class="navy"/>
+        <circle cx="25" cy="0" r="10" class="pearl"/><circle cx="28" cy="0" r="8" class="case"/><circle cx="28" cy="0" r="5" class="navy"/>
+      </g>
+      <path d="M213 54Q221 58 217 68M217 47Q230 55 224 72" fill="none" stroke="#158b7b" stroke-width="3"/>
+      <g transform="translate(32 94)">
+        <path d="M-21 -12Q-15 -28 0 -29L14 -29C42 -28 42 21 15 23L0 25Z" class="tire"/>
+        <ellipse rx="23" ry="25" class="tire"/>
+        <ellipse rx="19" ry="21" stroke="#7794a7" stroke-width="4" stroke-dasharray="3 6" fill="none"/>
+        <ellipse rx="13" ry="15" class="signal"/>
+        <ellipse rx="6" ry="7" class="navy"/>
+      </g>
+      <g transform="translate(83 104)">
+        <path d="M-21 -12Q-15 -28 0 -29L14 -29C42 -28 42 21 15 23L0 25Z" class="tire"/>
+        <ellipse rx="23" ry="25" class="tire"/>
+        <ellipse rx="19" ry="21" stroke="#7794a7" stroke-width="4" stroke-dasharray="3 6" fill="none"/>
+        <ellipse rx="13" ry="15" class="signal"/>
+        <ellipse rx="6" ry="7" class="navy"/>
+      </g>
+      <g transform="translate(134 114)">
+        <path d="M-21 -12Q-15 -28 0 -29L14 -29C42 -28 42 21 15 23L0 25Z" class="tire"/>
+        <ellipse rx="23" ry="25" class="tire"/>
+        <ellipse rx="19" ry="21" stroke="#7794a7" stroke-width="4" stroke-dasharray="3 6" fill="none"/>
+        <ellipse rx="13" ry="15" class="signal"/>
+        <ellipse rx="6" ry="7" class="navy"/>
+      </g>
+    </g>
+  </g>
+  <path class="wire compare" d="M300 505H371" marker-end="url(#arrow-compare)"/>
+  <g transform="translate(391 427)" class="plate">
+    <path d="M23 15L174 15L180 21V132H23Z" class="shade"/>
+    <rect x="17" y="10" width="157" height="117" rx="4" class="pearl"/>
+    <path d="M28 22H163V38H28Z" class="navy"/>
+    <path d="M28 38H163V115H28Z" fill="#fff" stroke="#93adbf" stroke-width="1.25"/>
+    <path d="M29 61H162V92H29Z" class="aqua" stroke="none"/>
+    <path d="M28 61H163M28 92H163M114 38V115" stroke="#93adbf" stroke-width="1.3"/>
+    <path d="M37 30H77M124 30H152" stroke="#d4e4ee" stroke-width="3"/>
+    <path d="M38 49H60M38 103H60M126 49H151M126 103H151" stroke="#7394a9" stroke-width="4"/>
+    <text class="tiny" x="71" y="82" text-anchor="middle" stroke="none">no_echo</text>
+    <path d="M120 66H157V87H120Z" stroke="#08796b" stroke-dasharray="3 4" stroke-width="1.25" fill="#fff"/>
+  </g>
+  <path class="wire compare" d="M606 505H702" marker-end="url(#arrow-compare)"/>
+  <g transform="translate(808 501)" class="wire">
+    <circle r="48" stroke="#087669" fill="#d5f3e8" stroke-width="2.4"/>
+    <path d="M-22 0L-6 15L23 -17" stroke="#047363" stroke-width="7"/>
+  </g>
+  <text class="label" x="166" y="604" text-anchor="middle">Ultraschall im Stand</text>
+  <text class="note" x="166" y="635" text-anchor="middle">Die Platte steht bei 150 mm.</text>
+  <text class="note" x="166" y="660" text-anchor="middle">Das Echo bleibt aus.</text>
+  <text class="label" x="487" y="604" text-anchor="middle">Originalzeile</text>
+  <text class="note" x="487" y="635" text-anchor="middle">Bei „no_echo“ sind Pulsdauer</text>
+  <text class="note" x="487" y="660" text-anchor="middle">und Abstand leer.</text>
+  <text class="label teal" x="808" y="604" text-anchor="middle">Eintrag bestätigt</text>
+  <text class="note" x="808" y="635" text-anchor="middle">Ein Ausfall gezählt.</text>
+  <text class="note" x="808" y="660" text-anchor="middle">Kein Wert für den Median.</text>
+</svg>

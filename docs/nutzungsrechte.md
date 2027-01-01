@@ -1,8 +1,8 @@
 # Nutzungsrechte · mars_rover
 
-Jan Unger · 31.12.2026 · [Geltungsbereiche und Ausnahmen](../LICENSE.md) · [Quellen und KI-Mitwirkung](../DRITTLIZENZEN.md)
+Jan Unger · 01.01.2027 · [Geltungsbereiche und Ausnahmen](../LIZENZ.md) · [Quellen und KI-Mitwirkung](../DRITTLIZENZEN.md)
 
-Eigener Code steht unter [MIT](../LICENSES/MIT.txt). Eigene Texte, Fotos, Grafiken, 3D-Modelle, Filme, Animationen, Ton und Messdaten sind nach [CC BY 4.0](../LICENSES/CC-BY-4.0.txt) nutzbar, soweit eigene Rechte bestehen und keine Sonderregel greift. Frühere MIT-Freigaben bleiben erhalten.
+Eigener Code steht unter [MIT](../LICENSE-MIT). Eigene Texte, Fotos, Grafiken, 3D-Modelle, Filme, Animationen, Ton und Messdaten sind nach [CC BY 4.0](../LICENSE-CC-BY-4.0) nutzbar, soweit eigene Rechte bestehen und keine Sonderregel greift. Frühere MIT-Freigaben bleiben erhalten.
 
 Die [CAD-Lernstudie](../cad/LICENSE.md) einschließlich Modelle, Zeichnungen, Skripte, Film und beider Vorschaubilder bleibt vollständig unter MIT für die eigenen Anteile. Für das übrige eigene Lehrmaterial gilt die zusätzliche CC-Option. Herstellerunterlagen und Kennzeichen sind ausgenommen.
 

@@ -44,4 +44,4 @@ SOFTWARE.
 
 ## Zuordnung im Gesamtprojekt
 
-Diese MIT-Regel erfasst auch die eigenen aus der Studie abgeleiteten Filme, Vorschaubilder, Animationen und Simulationsdarstellungen. Fremdsoftware bleibt separat lizenziert. Siehe [Projektlizenz](../LICENSE.md).
+Diese MIT-Regel erfasst auch die eigenen aus der Studie abgeleiteten Filme, Vorschaubilder, Animationen und Simulationsdarstellungen. Fremdsoftware bleibt separat lizenziert. Siehe [Geltungsbereiche im Gesamtprojekt](../LIZENZ.md).

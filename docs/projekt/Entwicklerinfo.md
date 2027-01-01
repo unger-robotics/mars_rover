@@ -102,7 +102,7 @@ Der installierte AVR-G++ 7.3.0 für x86_64 ließ sich auf diesem ARM-Mac nicht s
 
 # Wie prüfe ich eine Änderung?
 
-Die [vier Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md) liegen als Kopien aus `schreiben_md_pdf` vor. Die Vergleichsbasis ist der im `Makefile` festgelegte Git-Stand `46c5580`. Der lokale Vorlagenklon liegt standardmäßig unter `../../../latex/schreiben_md_pdf_github` relativ zur Projektwurzel. Alternativ `VORLAGE` beim Make-Aufruf auf den Klon setzen.
+Die [vier Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md) liegen als Kopien aus `schreiben_md_pdf` vor. Die Vergleichsbasis ist der im `Makefile` festgelegte Git-Stand `7edb8b3`. Der lokale Vorlagenklon liegt standardmäßig unter `../../../latex/schreiben_md_pdf_github` relativ zur Projektwurzel. Alternativ `VORLAGE` beim Make-Aufruf auf den Klon setzen.
 
 | Ziel | Umfang |
 |:---------------------------|:-------------------------------------------|

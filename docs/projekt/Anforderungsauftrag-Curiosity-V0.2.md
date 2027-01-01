@@ -523,4 +523,4 @@ Unger, J. (2026b). *Mars-Rover · Anforderungsauftrag V0.2.* 30.12.2026, Git-Sta
 
 Unger, J. (2026c). *Mars-Rover · Entwicklerinfo.* 30.12.2026, Git-Stand `04864b1`. [Softwarestand und Datenfluss](Entwicklerinfo.md), Kapitel 1 und 2.
 
-Unger, J. (2026d). *Vier Konventionen für Fahrzeugtechnik und Robotik.* Ausgabe 3, 28.12.2026. Git-Stand `46c5580` von `schreiben_md_pdf`. [Schreibregeln und gemeinsame Vorlage](https://github.com/unger-robotics/schreiben_md_pdf/tree/46c5580ef1f998968b8119c840de1b566661b634), abgerufen am 30.12.2026.
+Unger, J. (2026d). *Vier Konventionen für Fahrzeugtechnik und Robotik.* Ausgabe 3, 28.12.2026. Git-Stand `7edb8b3` von `schreiben_md_pdf`. [Schreibregeln und gemeinsame Vorlage](https://github.com/unger-robotics/schreiben_md_pdf/tree/7edb8b388b6415de7a03ea506e2b4766c46c6655), abgerufen am 30.12.2026.

@@ -28,7 +28,7 @@
 
 | Dateiname | Zweck | Format | Beispielhafte Inhalte |
 | :--- | :--- | :--- | :--- |
-| **`LICENSE.md`** | Rechtliche Lizenz des Projekts. | Standardtext oder Markdown | Enthält die Nutzungsbedingungen (z. B. MIT). |
+| [LIZENZ.md](../../LIZENZ.md) | Geltungsbereiche und Ausnahmen | Markdown | [MIT](../../LICENSE-MIT), [CC BY 4.0](../../LICENSE-CC-BY-4.0) und [CAD-Lernstudie](../../cad/LICENSE.md) |
 | **`CONTRIBUTING.md`** | Richtlinien für Code-Beiträge. | Markdown | Erklärt den Git-Workflow, Code-Styles und Pull-Request-Prozess. |
 | **`CHANGELOG.md`** | Chronologische Liste aller Änderungen und neuen Versionen. | Markdown | Detaillierte Auflistung von neuen Features, Fixes und Breaking Changes. |
 | **`Doxyfile`** | Konfigurationsdatei für den Doxygen-Dokumentationsgenerator. | Konfigurationsdatei | Steuert, wie die Header-Kommentare in Handbücher umgewandelt werden. |

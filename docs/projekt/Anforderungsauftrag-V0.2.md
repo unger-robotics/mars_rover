@@ -433,6 +433,6 @@ Unger, J. (2026b). *Mars-Rover · Fahrprogramm und Anschlüsse.* Git-Stand `b65b
 
 Unger, J. (2026c). *GalaxyRVR · Versuche und Messplan.* [Praxisheft](GalaxyRVR-Praxis.md), MR-01 bis MR-03, und [Messblatt MR-01](../../messungen/README.md), Stand 30.12.2026.
 
-Unger, J. (2026d). *Vier Konventionen für Fahrzeugtechnik und Robotik.* Ausgabe 3 vom 28.12.2026, [Übersicht der Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md), aus `schreiben_md_pdf`, Git-Stand `46c5580`.
+Unger, J. (2026d). *Vier Konventionen für Fahrzeugtechnik und Robotik.* Ausgabe 3 vom 28.12.2026, [Übersicht der Leitfäden](../konventionen/Fahrzeugtechnik-Robotik-Software-und-Standards.md), aus `schreiben_md_pdf`, Git-Stand `7edb8b3`.
 
 WHATWG (o.\ J.). *HTML Living Standard.* Abschnitt „Timers“, Ausführungszeit von Timern. [HTML-Standard](https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers), abgerufen am 30.12.2026.
